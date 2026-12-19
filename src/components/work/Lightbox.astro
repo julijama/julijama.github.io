@@ -1,0 +1,94 @@
+---
+// One dialog per page that shows a project picture large. Any [data-zoom] link (Shot.astro) opens it;
+// the close button, Escape or a click beside the picture close it, and the arrows (or the arrow keys)
+// step through the pictures of the same project. Without JavaScript the links open the pictures.
+import Icon from "../Icon.astro";
+---
+
+<dialog data-lightbox aria-labelledby="lightbox-caption" class="lightbox fixed inset-0 m-0 h-dvh max-h-none w-screen max-w-none bg-transparent p-0">
+  <div data-lightbox-stage class="flex h-full w-full flex-col items-center justify-center gap-3 px-3 pt-16 pb-6 sm:px-20 sm:pt-10 sm:pb-8">
+    <p id="lightbox-caption" data-lightbox-caption class="max-w-2xl text-center text-[0.9375rem] leading-snug font-medium text-pretty text-primary-foreground"></p>
+    <p data-lightbox-count class="text-xs font-bold tracking-[0.14em] text-primary-foreground/70 uppercase"></p>
+  </div>
+  <button type="button" data-lightbox-close autofocus aria-label="Close" class="absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-card text-foreground shadow-lift transition hover:bg-primary-soft sm:top-5 sm:right-5">
+    <Icon name="x" class="size-5" stroke={2.4} />
+  </button>
+  <button type="button" data-lightbox-prev aria-label="Previous picture" class="absolute bottom-4 left-3 grid size-11 place-items-center rounded-full bg-card text-foreground shadow-lift transition hover:bg-primary-soft sm:top-1/2 sm:bottom-auto sm:left-5 sm:-translate-y-1/2">
+    <Icon name="chevron-left" class="size-5" stroke={2.4} />
+  </button>
+  <button type="button" data-lightbox-next aria-label="Next picture" class="absolute right-3 bottom-4 grid size-11 place-items-center rounded-full bg-card text-foreground shadow-lift transition hover:bg-primary-soft sm:top-1/2 sm:right-5 sm:bottom-auto sm:-translate-y-1/2">
+    <Icon name="chevron-right" class="size-5" stroke={2.4} />
+  </button>
+</dialog>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>("[data-lightbox]");
+  if (dialog) {
+    // the picture is made when the dialog opens and removed when it closes
+    const img = document.createElement("img");
+    img.className = "block max-h-[calc(100dvh-9rem)] max-w-full rounded-2xl bg-card object-contain shadow-lift";
+    const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]")!;
+    const count = dialog.querySelector<HTMLElement>("[data-lightbox-count]")!;
+    const stage = dialog.querySelector<HTMLElement>("[data-lightbox-stage]")!;
+    const prev = dialog.querySelector<HTMLButtonElement>("[data-lightbox-prev]")!;
+    const next = dialog.querySelector<HTMLButtonElement>("[data-lightbox-next]")!;
+    let group: HTMLAnchorElement[] = [];
+    let index = 0;
+
+    const show = (i: number) => {
+      index = (i + group.length) % group.length;
+      const link = group[index];
+      if (!link) return;
+      if (!img.isConnected) stage.prepend(img);
+      img.src = link.href;
+      img.alt = link.dataset.alt ?? "";
+      caption.textContent = link.dataset.caption || link.dataset.alt || "";
+      count.textContent = group.length > 1 ? `${index + 1} of ${group.length}` : "";
+      prev.hidden = next.hidden = group.length < 2;
+    };
+
+    document.addEventListener("click", (event) => {
+      const link = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[data-zoom]");
+      if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-zoom][data-group="${link.dataset.group}"]`)];
+      show(group.indexOf(link));
+      dialog.showModal();
+    });
+    prev.addEventListener("click", () => show(index - 1));
+    next.addEventListener("click", () => show(index + 1));
+    dialog.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
+    dialog.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" && group.length > 1) show(index - 1);
+      if (event.key === "ArrowRight" && group.length > 1) show(index + 1);
+    });
+    // a click beside the picture (not on it or on a button) closes it
+    stage.addEventListener("click", (event) => {
+      if (event.target === stage) dialog.close();
+    });
+    dialog.addEventListener("close", () => {
+      img.removeAttribute("src");
+      img.remove();
+    });
+  }
+</script>
+
+<style>
+  .lightbox::backdrop {
+    background: oklch(23% 0.055 6 / 0.9);
+    backdrop-filter: blur(4px);
+  }
+  .lightbox[open] {
+    animation: lightbox-in 0.25s ease-out;
+  }
+  @keyframes lightbox-in {
+    from {
+      opacity: 0;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .lightbox[open] {
+      animation: none;
+    }
+  }
+</style>

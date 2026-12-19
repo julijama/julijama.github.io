@@ -1,0 +1,20 @@
+---
+import Base from "../layouts/Base.astro";
+import Dachshund from "../components/Dachshund.astro";
+import Icon from "../components/Icon.astro";
+import { BUTTON, pageTitle } from "../site";
+---
+
+<Base title={pageTitle("Page not found")} description="This page doesn’t exist. Start again from Julija Martinkutė’s home page." bare noindex>
+  <div class="flex min-h-screen items-center justify-center bg-background px-6 py-16">
+    <div class="max-w-md text-center">
+      <Dachshund pose="detective" class="mx-auto w-72" sizes="288px" eager label="Julija's dachshund in his burgundy pullover, searching for the missing page with a magnifying glass" />
+      <p class="eyebrow mt-8">Error 404</p>
+      <h1 class="heading-1 mt-4">This page ran off.</h1>
+      <p class="copy mt-4">The page you’re looking for doesn’t exist or has moved. The dachshund is still sniffing around; you could start again from home.</p>
+      <div class="mt-8">
+        <a class={BUTTON.primary} href="/">Go home <Icon name="arrow-right" class="size-5" stroke={2.2} /></a>
+      </div>
+    </div>
+  </div>
+</Base>

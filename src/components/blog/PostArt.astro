@@ -1,0 +1,28 @@
+---
+// The picture on the card of a post without a cover: a note card on the site's soft wash, with the
+// first letter of the title set large. Decoration only; `tone` alternates the wash from card to card.
+interface Props {
+  title: string;
+  tone?: number;
+  class?: string;
+}
+
+const { title, tone = 0, class: className } = Astro.props;
+const letter = [...title.trim()][0]?.toUpperCase() ?? "J";
+const washes = [
+  "radial-gradient(120% 100% at 0% 0%, var(--primary-soft) 0%, transparent 62%), radial-gradient(100% 90% at 100% 100%, var(--secondary-soft) 0%, transparent 66%), var(--card)",
+  "radial-gradient(120% 100% at 100% 0%, var(--secondary-soft) 0%, transparent 62%), radial-gradient(100% 90% at 0% 100%, var(--primary-soft) 0%, transparent 66%), var(--card)",
+];
+---
+
+<div aria-hidden="true" class:list={["relative isolate overflow-hidden [container-type:inline-size]", className]} style={`background:${washes[tone % 2]}`}>
+  <span class="absolute right-[4cqw] -bottom-[9cqw] font-display text-[62cqw] leading-none font-extrabold tracking-[-0.06em] text-primary/[0.09] select-none">{letter}</span>
+  <span class="absolute top-[14%] left-[9%] block w-[46%] -rotate-[4deg] rounded-[3.2cqw] border border-line bg-card p-[4cqw] shadow-lift">
+    <span class="block h-[2.4cqw] w-[38%] rounded-full bg-secondary"></span>
+    <span class="mt-[3.4cqw] block h-[1.8cqw] w-[92%] rounded-full bg-foreground/12"></span>
+    <span class="mt-[2.2cqw] block h-[1.8cqw] w-full rounded-full bg-foreground/12"></span>
+    <span class="mt-[2.2cqw] block h-[1.8cqw] w-[70%] rounded-full bg-foreground/12"></span>
+    <span class="mt-[2.2cqw] block h-[1.8cqw] w-[84%] rounded-full bg-foreground/12"></span>
+  </span>
+  <span class="absolute top-[10%] left-[50%] size-[4cqw] rounded-full bg-primary/70 shadow-[0_0_0_1.6cqw_var(--primary-soft)]"></span>
+</div>

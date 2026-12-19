@@ -1,0 +1,80 @@
+---
+// One screen of Julija's design in a device: a phone (with a camera island) or a laptop. The frames are
+// drawn in CSS (global.css: .phone-frame, .laptop-frame), so every project's screens look the same.
+//   zoom    the device is a link that opens the screen large (Lightbox.astro), stepping through `zoom`'s group
+//   long    a page longer than the phone: it scrolls inside the phone (by touch, wheel or arrow keys);
+//           with `crop` it shows only its top, as a still picture
+import type { ImageMetadata } from "astro";
+import { Image, getImage } from "astro:assets";
+import type { Screen } from "../../data/work";
+
+interface Props {
+  screen: Screen;
+  /** How wide the device is shown, for the browser to pick a file (an <img sizes> value). */
+  sizes: string;
+  /** Open large on click, stepping through the pictures of this group. */
+  zoom?: string;
+  /** Show a long page's top only (in stages), instead of letting it scroll. */
+  crop?: boolean;
+  eager?: boolean;
+  class?: string;
+  /** Decorative: hidden from screen readers (a stage of screens that the page also shows elsewhere). */
+  decorative?: boolean;
+}
+
+const { screen, sizes, zoom, crop = false, eager = false, class: className, decorative = false } = Astro.props;
+const { image, alt, caption, device, long = false } = screen;
+const isPhone = device === "phone";
+const scrolls = isPhone && long && !crop;
+const fixed = isPhone && long; // the screen shows at a phone's proportions, not the page's
+const widthsFor = (img: ImageMetadata) => {
+  const steps = isPhone ? [240, 360, 480, 640] : [480, 800, 1200, 1600];
+  const ws = steps.filter((w) => w < img.width);
+  ws.push(Math.min(img.width, isPhone ? 780 : 2000));
+  return ws;
+};
+const large = zoom && !scrolls ? await getImage({ src: image, width: Math.min(image.width, isPhone ? 1000 : 2000), format: "webp", quality: 82 }) : undefined;
+const imgAlt = decorative ? "" : alt;
+const loading = eager ? ("eager" as const) : ("lazy" as const);
+const Wrap = large ? "a" : "div";
+const wrapProps = large ? { href: large.src, "data-zoom": "", "data-group": zoom, "data-caption": caption ?? "", "data-alt": alt } : {};
+---
+
+{
+  isPhone ? (
+    <Wrap {...wrapProps} class:list={["phone-frame group/device block", large && "cursor-zoom-in", className]} aria-hidden={decorative ? "true" : undefined}>
+      <span class="phone-body">
+        <span class:list={["phone-screen", fixed && "aspect-[390/844]"]}>
+          {scrolls ? (
+            <span class="phone-scroll" tabindex="0" role="region" aria-label={`${alt} Scroll inside the phone to see the whole page.`} data-phone-scroll>
+              <Image src={image} alt="" widths={widthsFor(image)} sizes={sizes} quality={82} loading={loading} decoding="async" class="block h-auto w-full" />
+            </span>
+          ) : (
+            <Image
+              src={image}
+              alt={imgAlt}
+              widths={widthsFor(image)}
+              sizes={sizes}
+              quality={82}
+              loading={loading}
+              decoding="async"
+              class:list={["block w-full", fixed ? "h-full object-cover object-top" : "h-auto"]}
+            />
+          )}
+          <span class="phone-island" aria-hidden="true" />
+        </span>
+      </span>
+      {large && <span class="sr-only"> (opens larger)</span>}
+    </Wrap>
+  ) : (
+    <Wrap {...wrapProps} class:list={["laptop-frame group/device block", large && "cursor-zoom-in", className]} aria-hidden={decorative ? "true" : undefined}>
+      <span class="laptop-lid">
+        <span class="laptop-screen">
+          <Image src={image} alt={imgAlt} widths={widthsFor(image)} sizes={sizes} quality={82} loading={loading} decoding="async" class="block h-auto w-full" />
+        </span>
+      </span>
+      <span class="laptop-base" aria-hidden="true" />
+      {large && <span class="sr-only"> (opens larger)</span>}
+    </Wrap>
+  )
+}

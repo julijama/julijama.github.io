@@ -1,0 +1,197 @@
+---
+// The finished screens of a project, side by side in a row that runs to the edges of the window: swipe,
+// scroll, drag with the mouse, or use the arrows. Each screen opens large (Lightbox.astro); a long page
+// scrolls inside its phone instead. A long tour (Swapy) has buttons that jump to its parts. Without
+// JavaScript it is a plain row that scrolls sideways.
+import Device from "./Device.astro";
+import Icon from "../Icon.astro";
+import type { Project } from "../../data/work";
+
+interface Props {
+  project: Project;
+}
+
+const { project: p } = Astro.props;
+const { screens, groups } = p.result;
+const laptop = screens[0]?.device === "laptop";
+const item = laptop ? "w-[min(46rem,86vw)]" : "w-[min(16rem,62vw)]";
+const sizes = laptop ? "(min-width: 820px) 736px, 86vw" : "(min-width: 420px) 256px, 62vw";
+const groupStart = new Map((groups ?? []).map((g) => [g.first, g.label]));
+const hasLong = screens.some((s) => s.long);
+---
+
+<div class="tour" data-tour>
+  <div class="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-x-6 gap-y-4 px-6">
+    {
+      groups ? (
+        <div class="flex flex-wrap gap-2" role="group" aria-label="Jump to a part of the app">
+          {groups.map((g, i) => (
+            <button
+              type="button"
+              data-tour-jump={g.first}
+              aria-pressed={i === 0 ? "true" : "false"}
+              class="rounded-full border border-line bg-card px-4 py-2 text-sm font-semibold text-muted-foreground shadow-soft transition hover:text-foreground aria-pressed:border-primary aria-pressed:bg-primary aria-pressed:text-primary-foreground"
+            >
+              {g.label}
+            </button>
+          ))}
+        </div>
+      ) : (
+        <p class="text-sm font-bold tracking-[0.12em] text-muted-foreground uppercase">{screens.length} screens</p>
+      )
+    }
+    <p class="flex items-center gap-2 text-[0.9375rem] font-medium text-muted-foreground">
+      <Icon name="swipe" class="size-4 text-primary" stroke={2.2} />
+      {hasLong ? "The long pages scroll inside the phone; click the others to see them up close." : "Click or tap any screen to see it up close."}
+    </p>
+  </div>
+
+  <div
+    data-tour-track
+    tabindex="0"
+    role="region"
+    aria-label={`${p.name}: the finished screens, side by side. Scroll sideways to see them all.`}
+    class="tour-track relative mt-8 overflow-x-auto overscroll-x-contain pt-2 pb-8 [scrollbar-width:thin] focus-visible:outline-offset-[-3px]"
+  >
+    <ol class="flex w-max gap-6 px-[max(1.5rem,calc(50%-34.5rem))] md:gap-8">
+      {
+        screens.map((s, i) => (
+          <li class={`${item} shrink-0 snap-start`}>
+            {groups && (
+              <p class:list={["mb-3 h-5 text-xs font-bold tracking-[0.12em] uppercase", groupStart.has(i) ? "text-primary" : "invisible"]} aria-hidden={groupStart.has(i) ? undefined : "true"}>
+                {groupStart.get(i) ?? "·"}
+              </p>
+            )}
+            <Device screen={s} sizes={sizes} zoom={p.id} />
+            {s.caption && (
+              <p class="mt-4 text-[0.9375rem] leading-snug text-muted-foreground">
+                <span class="font-bold text-foreground">{String(i + 1).padStart(2, "0")}</span> {s.caption}
+              </p>
+            )}
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="mx-auto flex max-w-6xl items-center justify-end gap-3 px-6" data-tour-controls hidden>
+    <p data-tour-count class="mr-auto text-sm font-semibold text-muted-foreground tabular-nums" aria-live="polite"></p>
+    <button type="button" data-tour-prev aria-label="Previous screens" class="grid size-12 place-items-center rounded-full border border-line bg-card text-foreground shadow-soft transition hover:bg-primary-soft disabled:opacity-40 disabled:hover:bg-card">
+      <Icon name="arrow-left" class="size-5" stroke={2.4} />
+    </button>
+    <button type="button" data-tour-next aria-label="Next screens" class="grid size-12 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft transition hover:bg-primary-hover disabled:opacity-40">
+      <Icon name="arrow-right" class="size-5" stroke={2.4} />
+    </button>
+  </div>
+</div>
+
+<script>
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const tour of document.querySelectorAll<HTMLElement>("[data-tour]")) {
+    const track = tour.querySelector<HTMLElement>("[data-tour-track]")!;
+    const items = [...track.querySelectorAll<HTMLElement>("li")];
+    const prev = tour.querySelector<HTMLButtonElement>("[data-tour-prev]")!;
+    const next = tour.querySelector<HTMLButtonElement>("[data-tour-next]")!;
+    const count = tour.querySelector<HTMLElement>("[data-tour-count]")!;
+    const jumps = [...tour.querySelectorAll<HTMLButtonElement>("[data-tour-jump]")];
+    const controls = tour.querySelector<HTMLElement>("[data-tour-controls]")!;
+    track.classList.add("snap-x", "snap-mandatory");
+    const pad = () => parseFloat(getComputedStyle(track.querySelector("ol")!).paddingLeft) || 0;
+    track.style.scrollPaddingInline = `${pad()}px`;
+
+    // screens whose middle is in the window (the one before can peek into the margin)
+    const inView = () => {
+      const r = track.getBoundingClientRect();
+      return items.flatMap((it, i) => {
+        const b = it.getBoundingClientRect();
+        const mid = (b.left + b.right) / 2;
+        return mid > r.left && mid < r.right ? [i] : [];
+      });
+    };
+    // the screen at the line the row aligns to (the page's left edge)
+    const lead = () => {
+      const line = track.getBoundingClientRect().left + pad() - 12;
+      const i = items.findIndex((it) => it.getBoundingClientRect().left >= line);
+      return i < 0 ? items.length - 1 : i;
+    };
+    const update = () => {
+      // the arrows and the count only when the row is wider than the window
+      controls.hidden = track.scrollWidth <= track.clientWidth + 4;
+      const v = inView();
+      const first = v[0] ?? 0;
+      const last = v[v.length - 1] ?? 0;
+      count.textContent = first === last ? `${first + 1} of ${items.length}` : `${first + 1}–${last + 1} of ${items.length}`;
+      prev.disabled = track.scrollLeft <= 4;
+      next.disabled = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      // the part shown first; at the end of the row (where the last part can't reach the left edge), the last one
+      const ref = next.disabled ? last : lead();
+      jumps.forEach((j, k) => {
+        const start = Number(j.dataset.tourJump);
+        const end = k + 1 < jumps.length ? Number(jumps[k + 1]!.dataset.tourJump) : items.length;
+        j.setAttribute("aria-pressed", String(ref >= start && ref < end));
+      });
+    };
+    const go = (i: number) => {
+      const it = items[Math.max(0, Math.min(items.length - 1, i))];
+      if (it) track.scrollTo({ left: it.offsetLeft - pad(), behavior: calm.matches ? "auto" : "smooth" });
+    };
+    prev.addEventListener("click", () => track.scrollBy({ left: -track.clientWidth * 0.8, behavior: calm.matches ? "auto" : "smooth" }));
+    next.addEventListener("click", () => track.scrollBy({ left: track.clientWidth * 0.8, behavior: calm.matches ? "auto" : "smooth" }));
+    for (const j of jumps) j.addEventListener("click", () => go(Number(j.dataset.tourJump)));
+    let raf = 0;
+    track.addEventListener("scroll", () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(update);
+    }, { passive: true });
+    addEventListener("resize", () => {
+      track.style.scrollPaddingInline = `${pad()}px`;
+      update();
+    });
+    update();
+
+    // drag with the mouse (touch and trackpads scroll natively); a drag is not a click on a screen
+    let down = false;
+    let moved = false;
+    let startX = 0;
+    let startLeft = 0;
+    track.addEventListener("pointerdown", (e) => {
+      if (e.pointerType !== "mouse" || e.button !== 0 || (e.target as Element).closest(".phone-scroll")) return;
+      down = true;
+      moved = false;
+      startX = e.clientX;
+      startLeft = track.scrollLeft;
+    });
+    addEventListener("pointermove", (e) => {
+      if (!down) return;
+      const dx = e.clientX - startX;
+      if (!moved && Math.abs(dx) > 5) {
+        moved = true;
+        track.classList.add("is-dragging");
+      }
+      if (moved) track.scrollLeft = startLeft - dx;
+    });
+    addEventListener("pointerup", () => {
+      if (!down) return;
+      down = false;
+      track.classList.remove("is-dragging");
+    });
+    track.addEventListener("click", (e) => {
+      if (!moved) return;
+      e.preventDefault();
+      e.stopPropagation();
+      moved = false;
+    }, true);
+    track.addEventListener("dragstart", (e) => e.preventDefault());
+  }
+</script>
+
+<style>
+  .tour-track.is-dragging {
+    scroll-snap-type: none;
+    cursor: grabbing;
+    user-select: none;
+  }
+  .tour-track.is-dragging :global(a) {
+    cursor: grabbing;
+  }
+</style>

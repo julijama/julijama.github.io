@@ -1,0 +1,15 @@
+---
+// Julija's round portrait (the "Hi, I'm Julija" pill, the Off the clock picture, the footer, the line
+// about her under each blog post and, via src/lib/og.ts, the posts' share pictures): the same
+// drawing as the full figure (JulijaFigure.astro), cropped to her head and shoulders, so she
+// looks the same everywhere.
+import JulijaFigure from "../JulijaFigure.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+---
+
+<JulijaFigure pose="portrait" class={className} />

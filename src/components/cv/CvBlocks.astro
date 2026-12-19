@@ -1,0 +1,28 @@
+---
+// The text, bullets and anything else under a CV heading. Bullets are a list in the main column and
+// tags in the side column.
+import type { CvBlock } from "../../lib/cv";
+
+interface Props {
+  blocks: CvBlock[];
+  side?: boolean;
+}
+
+const { blocks, side = false } = Astro.props;
+---
+
+{
+  blocks.map((block) =>
+    block.kind === "text" ? (
+      <p class="cv-text" set:html={block.html} />
+    ) : block.kind === "list" ? (
+      <ul class={side ? "cv-chips" : "cv-bullets"}>
+        {block.items.map((item) => (
+          <li set:html={item} />
+        ))}
+      </ul>
+    ) : (
+      <div class="cv-html" set:html={block.html} />
+    ),
+  )
+}

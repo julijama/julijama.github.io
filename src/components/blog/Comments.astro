@@ -1,0 +1,178 @@
+---
+// Comments at the end of a post, by Disqus (the shortname is COMMENTS in src/site.ts). Disqus sets
+// cookies and, on its free plan, shows ads, so nothing of it loads until the reader clicks "Show the
+// comments"; that choice is remembered on their device, and the comments then load by themselves on
+// every post (with a link to undo it). Everyone can also answer by email. Disqus runs only on the
+// built site and only under published posts, never on drafts or on your computer: everything Disqus
+// creates is public (a draft's title would show up on Disqus), and Disqus' own advice is to keep a
+// site's shortname off drafts, previews and test copies. Your computer shows a note in its place.
+import Icon from "../Icon.astro";
+import { BUTTON, COMMENTS, SITE, commentsReady } from "../../site";
+
+interface Props {
+  title: string;
+  /** the post's id, so its Disqus thread stays the same wherever the page is opened */
+  id: string;
+  /** the post's full address, https://julijamartinkute.com/blog/… */
+  url: string;
+  /** a draft never loads Disqus */
+  draft?: boolean;
+}
+
+const { title, id, url, draft = false } = Astro.props;
+const ready = commentsReady() && !draft && import.meta.env.PROD;
+const reply = `mailto:${SITE.email}?subject=${encodeURIComponent(`Re: ${title}`)}`;
+---
+
+<section id="comments" aria-labelledby="comments-title" class="scroll-mt-24">
+  <h2 id="comments-title" class="heading-3 text-[1.75rem]">{ready ? "Comments" : "What do you think?"}</h2>
+  {
+    ready ? (
+      <div data-disqus data-shortname={COMMENTS.disqusShortname} data-identifier={`blog/${id}`} data-url={url} data-title={title}>
+        <div class="mt-6 flex flex-col gap-5 rounded-[1.75rem] border border-line bg-card p-6 shadow-soft sm:flex-row sm:items-center sm:p-8" data-disqus-gate hidden>
+          <div class="flex min-w-0 flex-1 items-start gap-4">
+            <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary sm:size-12">
+              <Icon name="chat" class="size-5 sm:size-6" stroke={2} />
+            </span>
+            <div class="min-w-0">
+              <p class="font-display text-xl leading-tight font-bold">Read the comments, or leave one</p>
+              <p class="mt-1.5 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground">
+                They’re hosted by Disqus and load only when you ask, because Disqus sets cookies and shows ads (<a href="https://disqus.com/privacy-policy/" target="_blank" rel="noopener noreferrer" class="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">its privacy policy<span class="sr-only"> (opens in a new tab)</span></a>).
+              </p>
+            </div>
+          </div>
+          <button type="button" class:list={[BUTTON.primary, "shrink-0 self-start sm:self-auto"]} data-disqus-load>
+            Show the comments
+          </button>
+        </div>
+        <div id="disqus_thread" class="mt-6 scroll-mt-24 outline-none empty:hidden" tabindex="-1" data-disqus-thread />
+        <p class="mt-3 text-sm text-muted-foreground" data-disqus-forget hidden>
+          Comments now load by themselves on this device.{" "}
+          <button type="button" class="font-semibold text-primary underline underline-offset-2 hover:text-primary-hover">Ask me first next time</button>
+        </p>
+        <noscript>
+          <p class="copy mt-4">The comments need JavaScript. You can still answer by email.</p>
+        </noscript>
+      </div>
+    ) : (
+      import.meta.env.DEV && (
+        <p class="mt-5 rounded-2xl border-2 border-dashed border-primary/25 bg-primary-soft/50 px-5 py-4 text-[0.9375rem] leading-snug text-foreground/80">
+          <strong>Only on your computer:</strong>{" "}
+          {commentsReady() ? (
+            <>
+              on the live site, the Disqus comments appear here, under every published post. They don’t load on your computer or on drafts, because
+              everything Disqus creates is public.
+            </>
+          ) : (
+            <>
+              comments aren’t switched on yet. Put the Disqus shortname in <code>COMMENTS</code> in <code>src/site.ts</code> (<code>docs/comments.md</code>
+              says how); until then the live site shows only the email option below.
+            </>
+          )}
+        </p>
+      )
+    )
+  }
+  <div class="mt-6 flex flex-col gap-4 rounded-[1.75rem] border border-line bg-card px-6 py-5 shadow-soft sm:flex-row sm:items-center sm:gap-5">
+    <div class="flex min-w-0 flex-1 items-start gap-4 sm:items-center">
+      <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary"><Icon name="mail" class="size-5" stroke={2} /></span>
+      <p class="text-[1.0625rem] leading-snug">
+        <span class="font-semibold">{ready ? "Rather write to me directly?" : "I’d love to hear what you think."}</span>{" "}
+        <span class="text-muted-foreground">Answer by email and I’ll write back.</span>
+      </p>
+    </div>
+    <a href={reply} class:list={[BUTTON.primary, "shrink-0 self-start sm:self-auto"]}>Reply by email</a>
+  </div>
+</section>
+
+<script>
+  // Disqus loads only after "Show the comments" (or by itself, near the end of a post, once a reader
+  // has said yes on this device).
+  const box = document.querySelector<HTMLElement>("[data-disqus]");
+  if (box) {
+    const KEY = "comments:disqus";
+    const gate = box.querySelector<HTMLElement>("[data-disqus-gate]")!;
+    const thread = box.querySelector<HTMLElement>("[data-disqus-thread]")!;
+    const forget = box.querySelector<HTMLElement>("[data-disqus-forget]")!;
+    const said = () => {
+      try {
+        return localStorage.getItem(KEY) === "yes";
+      } catch {
+        return false;
+      }
+    };
+
+    let started = false;
+    const load = (focus: boolean) => {
+      if (started) return;
+      started = true;
+      gate.hidden = true;
+      thread.innerHTML = '<p class="py-4 text-muted-foreground" data-disqus-wait>Loading the comments…</p>';
+      if (focus) thread.focus();
+      // If Disqus doesn't arrive (an ad or tracker blocker stops it, or Disqus is down), say so, and point
+      // to the email option, rather than "Loading" forever.
+      const fail = () => {
+        const wait = thread.querySelector("[data-disqus-wait]");
+        if (wait) wait.textContent = "The comments didn’t load. An ad or tracker blocker may be stopping Disqus, so try allowing it on this site. Or reply by email below.";
+      };
+      const late = window.setTimeout(fail, 20000);
+      // Disqus has arrived once its frame is in the box: from then on it shows its own progress and errors
+      const arrived = new MutationObserver(() => {
+        if (!thread.querySelector("iframe")) return;
+        arrived.disconnect();
+        window.clearTimeout(late);
+        thread.querySelector("[data-disqus-wait]")?.remove();
+      });
+      arrived.observe(thread, { childList: true, subtree: true });
+      // Disqus reads its settings from this function: the post's lasting address and id
+      (window as unknown as { disqus_config: () => void }).disqus_config = function (this: { page: Record<string, string>; language: string }) {
+        this.page.url = box.dataset.url!;
+        this.page.identifier = box.dataset.identifier!;
+        this.page.title = box.dataset.title!;
+        this.language = "en";
+      };
+      const s = document.createElement("script");
+      s.src = `https://${box.dataset.shortname}.disqus.com/embed.js`;
+      s.async = true;
+      s.setAttribute("data-timestamp", String(Date.now()));
+      s.addEventListener("error", () => {
+        window.clearTimeout(late);
+        arrived.disconnect();
+        fail();
+      });
+      document.body.append(s);
+    };
+
+    box.querySelector("[data-disqus-load]")!.addEventListener("click", () => {
+      try {
+        localStorage.setItem(KEY, "yes");
+      } catch {
+        /* private mode: ask again next time */
+      }
+      forget.hidden = false;
+      load(true);
+    });
+
+    if (said()) {
+      forget.hidden = false;
+      const near = new IntersectionObserver(
+        (entries) => {
+          if (!entries.some((e) => e.isIntersecting)) return;
+          near.disconnect();
+          load(false);
+        },
+        { rootMargin: "600px 0px" },
+      );
+      near.observe(box);
+    } else gate.hidden = false;
+
+    forget.querySelector("button")!.addEventListener("click", () => {
+      try {
+        localStorage.removeItem(KEY);
+      } catch {
+        /* nothing stored */
+      }
+      forget.textContent = "Done. Next time, the comments wait until you ask.";
+    });
+  }
+</script>

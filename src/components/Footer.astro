@@ -1,0 +1,20 @@
+---
+// Every page's footer: Julija's round portrait with her name and role, and her copyright.
+import Avatar from "./about/Avatar.astro";
+import { SITE } from "../site";
+
+const year = new Date().getFullYear();
+---
+
+<footer class="border-t border-line bg-card">
+  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+    <div class="flex items-center gap-4">
+      <Avatar class="size-12 shrink-0 rounded-full bg-primary-soft" />
+      <div>
+        <p class="font-display font-bold">{SITE.name}</p>
+        <p class="text-sm text-muted-foreground">{SITE.role}</p>
+      </div>
+    </div>
+    <p class="text-sm text-muted-foreground">© {year} {SITE.name} · Made with too much coffee and one patient dachshund.</p>
+  </div>
+</footer>

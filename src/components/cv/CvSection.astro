@@ -1,0 +1,50 @@
+---
+// One section of the CV: its heading, any text under it, then its entries. In the main column an entry
+// (a job, a degree) hangs on a line down the side, with its dates on the right; in the side column an
+// entry is small, and its bullets are tags. The styles are in src/pages/cv.astro.
+import CvBlocks from "./CvBlocks.astro";
+import type { CvSection } from "../../lib/cv";
+
+interface Props {
+  section: CvSection;
+  side?: boolean;
+}
+
+const { section, side = false } = Astro.props;
+const id = `cv-${section.id}`;
+const line = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" · ");
+---
+
+<section class="cv-section" aria-labelledby={section.title ? id : undefined}>
+  {section.title && <h2 id={id} class="cv-h2">{section.title}</h2>}
+  <CvBlocks blocks={section.blocks} side={side} />
+  {
+    side
+      ? section.entries.map((entry) => (
+          <div class="cv-item">
+            <h3 class="cv-item-title" set:html={entry.title} />
+            {(entry.org || entry.place || entry.dates) && <p class="cv-sub" set:html={line(entry.org, entry.place, entry.dates)} />}
+            <CvBlocks blocks={entry.blocks} side />
+          </div>
+        ))
+      : section.entries.length > 0 && (
+          <div class="cv-entries">
+            {section.entries.map((entry) => (
+              <article class="cv-entry">
+                <div class="cv-entry-top">
+                  <h3 class="cv-role" set:html={entry.title} />
+                  {entry.dates && <p class="cv-dates" set:html={entry.dates} />}
+                </div>
+                {(entry.org || entry.place) && (
+                  <p class="cv-org">
+                    {entry.org && <span class="cv-org-name" set:html={entry.org} />}
+                    {entry.place && <span class="cv-place" set:html={entry.org ? ` · ${entry.place}` : entry.place} />}
+                  </p>
+                )}
+                <CvBlocks blocks={entry.blocks} />
+              </article>
+            ))}
+          </div>
+        )
+  }
+</section>

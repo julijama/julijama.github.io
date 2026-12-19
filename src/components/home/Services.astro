@@ -1,0 +1,229 @@
+---
+// "What I can do for you": the three services, each with the tasks teams ask for most. Visitors tick
+// what they want help with, open "Show more" for less common tasks, or add their own (the lists are
+// the common requests, not all she does). The bar underneath counts the list and turns it into an
+// email to Julija ("Send my list"). Without JavaScript every task shows, the boxes still tick and the
+// button is a plain email link; adding your own needs JavaScript (the email is the way then).
+import Icon from "../Icon.astro";
+import { SITE, CARD, CHIP, ICON_TILE, BUTTON, mailto } from "../../site";
+
+interface Props {
+  services: {
+    icon: "route" | "pen" | "browser";
+    title: string;
+    promise: string;
+    text: string;
+    tasks: string[];
+    /** less common tasks, behind "Show more" */
+    more: string[];
+    /** the example in the "Add your own" field */
+    own: string;
+    get: string[];
+  }[];
+}
+
+const { services } = Astro.props;
+// one ticked or unticked task; "Add your own" copies this look for the visitor's own tasks
+const ROW =
+  "flex cursor-pointer items-start gap-3 rounded-2xl border border-transparent px-2 py-2 transition-colors hover:border-line hover:bg-card has-checked:border-primary/25 has-checked:bg-primary-soft";
+const TICK =
+  "mt-px grid size-5 shrink-0 place-items-center rounded-full border-2 border-primary/45 text-transparent transition-colors peer-checked:border-primary peer-checked:bg-primary peer-checked:text-primary-foreground peer-focus-visible:outline-3 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-ring";
+---
+
+<div data-wishlist data-email={SITE.email}>
+  <div class="grid gap-6 lg:grid-cols-3">
+    {
+      services.map((s, k) => (
+        <article class={`${CARD} flex flex-col bg-background p-6 md:p-7`} data-service>
+          <div class="flex items-center gap-4">
+            <span class={ICON_TILE}>
+              <Icon name={s.icon} class="size-6" />
+            </span>
+            <div>
+              <h3 class="heading-3">{s.title}</h3>
+              <p class="font-semibold text-primary">{s.promise}</p>
+            </div>
+          </div>
+          <p class="copy mt-5">{s.text}</p>
+          <fieldset class="mt-6">
+            <legend class="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">Tick what you need</legend>
+            <ul id={`tasks-${k}`} class="mt-3 -mx-2 space-y-1" data-tasks>
+              {[...s.tasks.map((t) => ({ t, more: false })), ...s.more.map((t) => ({ t, more: true }))].map(({ t, more }) => (
+                <li data-more={more ? "" : undefined}>
+                  <label class={ROW}>
+                    <input type="checkbox" name="task" value={t} class="peer sr-only" />
+                    <span class={TICK}>
+                      <Icon name="check" class="size-3" stroke={3.4} />
+                    </span>
+                    <span class="leading-snug font-medium" data-task-text>
+                      {t}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+            {/* shown once the script runs: without it every task is listed and there's nothing to add to */}
+            <div class="-mx-2 mt-1 space-y-1" data-tools hidden>
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 rounded-2xl px-2 py-2 text-left text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground"
+                aria-expanded="false"
+                aria-controls={`tasks-${k}`}
+                data-more-toggle
+              >
+                <span class="grid size-5 shrink-0 place-items-center transition-transform" data-more-icon>
+                  <Icon name="plus" class="size-4" stroke={2.4} />
+                </span>
+                <span data-more-label>Show {s.more.length} more</span>
+              </button>
+              <button
+                type="button"
+                class="flex w-full items-center gap-3 rounded-2xl border border-dashed border-primary/35 px-2 py-2 text-left font-semibold text-primary transition-colors hover:border-primary hover:bg-primary-soft"
+                data-add-open
+              >
+                <span class="grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <Icon name="plus" class="size-3" stroke={3.2} />
+                </span>
+                Add your own
+              </button>
+              <form class="flex items-center gap-2 rounded-2xl border border-primary/35 bg-card p-1.5 pl-3 focus-within:border-primary" data-add-form hidden>
+                <label for={`own-${k}`} class="sr-only">
+                  Your own task for {s.title.toLowerCase()}
+                </label>
+                <input
+                  id={`own-${k}`}
+                  type="text"
+                  maxlength="80"
+                  autocomplete="off"
+                  enterkeyhint="done"
+                  placeholder={s.own}
+                  class="min-w-0 flex-1 bg-transparent py-1 font-medium outline-none placeholder:text-muted-foreground"
+                />
+                <button type="submit" class="shrink-0 rounded-xl bg-primary px-3.5 py-1.5 text-sm font-bold text-primary-foreground hover:bg-primary-hover">
+                  Add
+                </button>
+              </form>
+            </div>
+          </fieldset>
+          <div class="mt-auto pt-6">
+            <p class="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">You get</p>
+            <ul class="mt-2 flex flex-wrap gap-2">
+              {s.get.map((g) => (
+                <li class={CHIP}>{g}</li>
+              ))}
+            </ul>
+          </div>
+        </article>
+      ))
+    }
+  </div>
+
+  {/* the list so far, and the way to send it */}
+  <div class="sticky bottom-4 z-20 mt-8 lg:static">
+    <div class={`${CARD} flex items-center gap-3 p-3 pl-4 shadow-lift sm:gap-4 sm:p-4 sm:pl-6`}>
+      <span aria-hidden="true" class="grid size-9 shrink-0 place-items-center rounded-xl bg-primary-soft font-display font-bold text-primary sm:size-11 sm:rounded-2xl sm:text-lg" data-wishlist-n>0</span>
+      <p class="min-w-0 flex-1 text-sm leading-snug font-semibold text-balance sm:text-base" aria-live="polite" data-wishlist-count>
+        Tick what you need, or add your own, and I’ll reply with a plan for exactly that.
+      </p>
+      <a href={mailto("Working together")} class={`${BUTTON.primary} shrink-0 px-4 py-2.5 text-sm sm:px-6 sm:py-3 sm:text-base`} data-wishlist-send>
+        <span data-wishlist-label>Email me</span>
+        <Icon name="arrow-right" class="size-4 sm:size-5" stroke={2.4} />
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  for (const root of document.querySelectorAll<HTMLElement>("[data-wishlist]")) {
+    const count = root.querySelector<HTMLElement>("[data-wishlist-count]");
+    const badge = root.querySelector<HTMLElement>("[data-wishlist-n]");
+    const send = root.querySelector<HTMLAnchorElement>("[data-wishlist-send]");
+    const label = root.querySelector<HTMLElement>("[data-wishlist-label]");
+    const email = root.dataset.email ?? "";
+    const idle = count?.textContent?.trim() ?? "";
+    const boxes = () => [...root.querySelectorAll<HTMLInputElement>('input[name="task"]')];
+    const update = () => {
+      const picked = boxes()
+        .filter((box) => box.checked)
+        .map((box) => box.value);
+      if (badge) badge.textContent = String(picked.length);
+      if (count) count.textContent = picked.length ? `${picked.length} ${picked.length === 1 ? "task" : "tasks"} on your list. Send it, and I’ll reply with a plan.` : idle;
+      if (label) label.textContent = picked.length ? "Send my list" : "Email me";
+      const body = picked.length ? `Hi Julija,\n\nI’d like help with:\n${picked.map((t) => `• ${t}`).join("\n")}\n\nA bit about us:\n` : "";
+      if (send) send.href = `mailto:${email}?subject=${encodeURIComponent("Working together")}${body ? `&body=${encodeURIComponent(body)}` : ""}`;
+    };
+    root.addEventListener("change", (event) => {
+      if (event.target instanceof HTMLInputElement && event.target.name === "task") update();
+    });
+
+    for (const card of root.querySelectorAll<HTMLElement>("[data-service]")) {
+      const list = card.querySelector<HTMLElement>("[data-tasks]")!;
+      const tools = card.querySelector<HTMLElement>("[data-tools]")!;
+      tools.hidden = false;
+
+      // "Show more": the less common tasks. Closing it never hides a task that's ticked.
+      const toggle = card.querySelector<HTMLButtonElement>("[data-more-toggle]")!;
+      const more = [...card.querySelectorAll<HTMLElement>("[data-more]")];
+      const moreLabel = toggle.querySelector<HTMLElement>("[data-more-label]")!;
+      const moreIcon = toggle.querySelector<HTMLElement>("[data-more-icon]");
+      let open = false;
+      const showMore = () => {
+        for (const li of more) li.hidden = !open && !li.querySelector("input")?.checked;
+        toggle.setAttribute("aria-expanded", String(open));
+        moreLabel.textContent = open ? "Show fewer" : `Show ${more.length} more`;
+        moreIcon?.classList.toggle("rotate-45", open);
+      };
+      toggle.addEventListener("click", () => {
+        open = !open;
+        showMore();
+      });
+      showMore();
+
+      // "Add your own": a task that isn't on the list goes on it, ticked.
+      const openAdd = card.querySelector<HTMLButtonElement>("[data-add-open]")!;
+      const form = card.querySelector<HTMLFormElement>("[data-add-form]")!;
+      const input = form.querySelector<HTMLInputElement>("input")!;
+      const close = () => {
+        form.hidden = true;
+        openAdd.hidden = false;
+        openAdd.focus();
+      };
+      openAdd.addEventListener("click", () => {
+        openAdd.hidden = true;
+        form.hidden = false;
+        input.focus();
+      });
+      input.addEventListener("keydown", (event) => {
+        if (event.key === "Escape") {
+          input.value = "";
+          close();
+        }
+      });
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const text = input.value.replace(/\s+/g, " ").trim();
+        if (!text) return close();
+        // already on the list (any card)? tick that one instead of adding it twice
+        const same = boxes().find((box) => box.value.toLowerCase() === text.toLowerCase());
+        if (same) {
+          same.checked = true;
+          same.closest<HTMLElement>("[data-more]")?.removeAttribute("hidden");
+        } else {
+          const row = list.querySelector("li")!.cloneNode(true) as HTMLLIElement;
+          row.removeAttribute("data-more");
+          row.hidden = false;
+          row.toggleAttribute("data-own", true);
+          const box = row.querySelector("input")!;
+          box.value = text;
+          box.checked = true;
+          row.querySelector("[data-task-text]")!.textContent = text;
+          list.append(row);
+        }
+        input.value = "";
+        update();
+        close();
+      });
+    }
+    update();
+  }
+</script>

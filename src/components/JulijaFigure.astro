@@ -1,0 +1,633 @@
+---
+// Julija, in the site's modern style: soft shading and no outlines. Drawn from her photos: long,
+// straight hair parted near the middle, light brown at the roots melting into caramel blonde, falling
+// over her shoulders (one side tucked behind her ear); a soft round face, light blue-grey eyes, a calm
+// smile; small gold hoop earrings. Her outfit is a designer's: a cropped, boxy blazer in the same deep
+// wine as the dachshund's pullover (they match), open over a crisp white button-up shirt with the
+// collar out, a thin gold necklace, black high-waisted wide-leg trousers with a belt, and white
+// chunky sneakers with a butter stripe. One drawing, many uses, so she looks the same everywhere:
+//   pose="desk":      at her standing desk, looking down at her laptop (About)
+//   pose="hero":      standing easy, one hand in her pocket, the other relaxed at her side (home)
+//   pose="portrait":  head and shoulders in a circle (the round avatars)
+// and, full length, off the clock (About), each with a little of the place around her:
+//   pose="camera":    holding her camera up in front of her, the strap round her neck
+//   pose="hike":      in a hiking jacket, backpack, bucket hat and boots, a trekking pole in one hand,
+//                     mountains behind
+//   pose="bike":      riding her gravel bike (seen from the side, her face to us): helmet, cycling
+//                     jersey, drop bars, knobbly tyres on a gravel road
+//   pose="dog":       standing easy (as in "hero"), the dachshund on his lead trotting ahead
+//   pose="learn":     reading a book, eyes down, with new ideas sparkling around her
+// Decorative: the picture around it carries the description.
+import { uid } from "../lib/uid";
+
+interface Props {
+  pose?: "desk" | "hero" | "portrait" | "camera" | "hike" | "bike" | "dog" | "learn";
+  class?: string;
+}
+
+const { pose = "desk", class: className } = Astro.props;
+const id = uid("julija");
+const INK = "#22171c";
+const BUTTER = "#f7d772";
+const SKIN = "#f2c3a6";
+const SKIN_LINE = "#dd9f80";
+const SHIRT_LINE = "#d9d3cc";
+const GOLD = "#d8a23c";
+// the blazer: the dachshund's pullover wine (measured from his picture), a touch lighter on the lapels
+const BLAZER = "#661d31";
+const BLAZER_DEEP = "#4e1424";
+const LAPEL = "#7a2a40";
+const portrait = pose === "portrait";
+// off the clock: full length, doing something (they share a wider frame, so they come out the same size)
+const act = pose === "camera" || pose === "hike" || pose === "bike" || pose === "dog" || pose === "learn" ? pose : undefined;
+// hiking and cycling change her clothes; everywhere else she wears the blazer
+const sporty = act === "hike" || act === "bike";
+// standing in the blazer, trousers and sneakers, as in the hero
+const suited = pose === "hero" || act === "camera" || act === "dog" || act === "learn";
+// on the bike she leans forward, so her head sits further along and lower down
+const headT = act === "bike" ? "translate(56 74)" : undefined;
+// the blazer is for work (desk, hero, portrait); off the clock she wears something different each time
+const blazerOn = pose === "desk" || pose === "hero" || portrait;
+const COAT = "#3a2d33"; // walking the dog: a long charcoal coat and a wine scarf
+const COAT_DEEP = "#2a2026";
+const SWEATER = "#e7a8b6"; // with the camera: a soft pink sweater
+const SWEATER_DEEP = "#d48b9c";
+const CARDIGAN = "#efe3d3"; // with a book: a cream cardigan over a white tee
+const CARDIGAN_DEEP = "#dccab4";
+// the hero's arms (one relaxed, one hand in a pocket), in the blazer or, with the dog, the coat
+const sleeve = act === "dog" ? COAT : BLAZER;
+const sleeveDeep = act === "dog" ? COAT_DEEP : BLAZER_DEEP;
+// the arms holding the camera (sweater) or the book (cardigan)
+const holdSleeve = act === "camera" ? SWEATER : CARDIGAN;
+const holdSleeveDeep = act === "camera" ? SWEATER_DEEP : CARDIGAN_DEEP;
+// a 4-point sparkle centred on (x, y), r from the centre to a tip
+const sparkle = (x: number, y: number, r: number) =>
+  `M${x} ${y - r}L${x + r * 0.27} ${y - r * 0.27}L${x + r} ${y}L${x + r * 0.27} ${y + r * 0.27}L${x} ${y + r}L${x - r * 0.27} ${y + r * 0.27}L${x - r} ${y}L${x - r * 0.27} ${y - r * 0.27}Z`;
+const desk = pose === "desk";
+const hero = pose === "hero";
+// the shirt's buttons, down the placket between the lapels
+const buttons = desk ? [208, 232] : [208, 232, 256, 280];
+// one blazer front, drawn for her right side and mirrored for her left
+const frontPanel = "M148 169C139 171 121 175 111 180C104 184 101 191 101 200L104 301C117 304 133 304 146 303L151 257Z";
+const lapel = "M148 170L131.5 183.5L137 190L126.5 198.5L151 257Z";
+---
+
+<svg viewBox={portrait ? "86 52 148 148" : act ? "-50 20 420 500" : "0 0 320 520"} aria-hidden="true" class={className}>
+  <defs>
+    <radialGradient id={`${id}-skin`} cx="0.42" cy="0.36" r="0.75">
+      <stop offset="0" stop-color="#ffe6d6"></stop>
+      <stop offset="0.7" stop-color="#f7cdb3"></stop>
+      <stop offset="1" stop-color="#eab79a"></stop>
+    </radialGradient>
+    {/* honey blonde: light at the crown, a little deeper towards the ends */}
+    <linearGradient id={`${id}-hair`} gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="258">
+      <stop offset="0" stop-color="#9a7350"></stop>
+      <stop offset="0.28" stop-color="#b48a5c"></stop>
+      <stop offset="0.62" stop-color="#d2ad73"></stop>
+      <stop offset="1" stop-color="#e2c48d"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-hair-back`} gradientUnits="userSpaceOnUse" x1="0" y1="60" x2="0" y2="258">
+      <stop offset="0" stop-color="#7e5c3f"></stop>
+      <stop offset="0.5" stop-color="#a27c51"></stop>
+      <stop offset="1" stop-color="#c29d66"></stop>
+    </linearGradient>
+    {/* white cotton, a little shadow at the sides */}
+    <linearGradient id={`${id}-shirt`} x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ebe8e4"></stop>
+      <stop offset="0.4" stop-color="#ffffff"></stop>
+      <stop offset="1" stop-color="#e6e2dd"></stop>
+    </linearGradient>
+    {/* wool blazer: deeper at the side, lighter towards the front (mirrored for the other half) */}
+    <linearGradient id={`${id}-blazer`} gradientUnits="userSpaceOnUse" x1="100" y1="0" x2="152" y2="0">
+      <stop offset="0" stop-color={BLAZER_DEEP}></stop>
+      <stop offset="0.45" stop-color={BLAZER}></stop>
+      <stop offset="1" stop-color="#72233a"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-cream`} gradientUnits="userSpaceOnUse" x1="92" y1="0" x2="228" y2="0">
+      <stop offset="0" stop-color="#e2d5c5"></stop>
+      <stop offset="0.45" stop-color="#f3ebe0"></stop>
+      <stop offset="1" stop-color="#d8c8b4"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-trousers`} gradientUnits="userSpaceOnUse" x1="92" y1="0" x2="228" y2="0">
+      <stop offset="0" stop-color="#3a2d33"></stop>
+      <stop offset="0.45" stop-color={INK}></stop>
+      <stop offset="1" stop-color="#140d11"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-lid`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f6f2f4"></stop>
+      <stop offset="1" stop-color="#ddd5da"></stop>
+    </linearGradient>
+    <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#fff4d2"></stop>
+      <stop offset="1" stop-color="#fad2d8"></stop>
+    </linearGradient>
+    {portrait && <clipPath id={`${id}-round`}><circle cx="160" cy="126" r="74" /></clipPath>}
+    {/* on the bike her hair is tied back: the strands by her face end at the jaw */}
+    {act === "bike" && <clipPath id={`${id}-tied`}><rect x="0" y="0" width="320" height="174" /></clipPath>}
+    {/* a white chunky sneaker, toe towards us, centred on x=0 */}
+    <g id={`${id}-sneaker`}>
+      <path d="M-21 497C-21 488 -15 483 -7 483H7C15 483 21 488 21 497V500H-21Z" fill="#fdfcfa"></path>
+      <path d="M-15 495.5C-7 492.2 7 492.2 15 495.5" stroke="#e4ddd6" stroke-width="1.2" fill="none" stroke-linecap="round"></path>
+      <path d="M-23.5 499H23.5V504.5C23.5 506.5 22 508 20 508H-20C-22 508 -23.5 506.5 -23.5 504.5Z" fill="#efe8df"></path>
+      <path d="M-23.5 502.2H23.5" stroke={BUTTER} stroke-width="1.8"></path>
+    </g>
+  </defs>
+
+  <g clip-path={portrait ? `url(#${id}-round)` : undefined}>
+    {portrait && <rect x="86" y="52" width="148" height="148" fill={`url(#${id}-bg)`} />}
+    {
+      act === "hike" && (
+        <>
+          {/* the sun and two ranges of mountains behind her, snow on the peaks */}
+          <circle cx="296" cy="96" r="22" fill={BUTTER} opacity="0.85" />
+          <path d="M-50 330L18 214L62 282L112 196L176 300L240 208L300 290L370 190V520H-50Z" fill="#efc9d1" />
+          <path d="M18 214L8 232L18 228L26 236L32 228ZM112 196L101 215L112 211L120 220L127 211ZM240 208L229 227L240 223L248 232L255 223Z" fill="#ffffff" />
+          <path d="M-50 384L40 292L104 362L170 304L250 376L330 300L370 340V520H-50Z" fill="#e2a9b7" opacity="0.75" />
+        </>
+      )
+    }
+    {
+      act === "bike" && (
+        <>
+          {/* the sun, the wind going by, and the gravel road */}
+          <circle cx="310" cy="84" r="22" fill={BUTTER} opacity="0.85" />
+          <path d="M-42 268H-6M-34 292H2M-44 316H-14" stroke="#e7a8b6" stroke-width="5" stroke-linecap="round" fill="none" />
+          <path d="M-50 507H370" stroke="#d8c7cc" stroke-width="3" />
+          <g fill="#cdbbc1">
+            <circle cx="-30" cy="513" r="2.4" /><circle cx="14" cy="515" r="1.8" /><circle cx="70" cy="512" r="2.2" /><circle cx="118" cy="516" r="1.6" />
+            <circle cx="170" cy="513" r="2.4" /><circle cx="212" cy="516" r="1.8" /><circle cx="300" cy="513" r="2.2" /><circle cx="344" cy="516" r="1.6" />
+          </g>
+        </>
+      )
+    }
+
+    {
+      !portrait && act !== "bike" && (
+        <>
+          {/* floor shadow */}
+          <ellipse cx="160" cy="508" rx="146" ry="8" fill={INK} opacity="0.08" />
+          <ellipse cx="160" cy="506" rx="76" ry="5" fill={INK} opacity="0.12" />
+        </>
+      )
+    }
+
+    {/* long hair behind her head and shoulders */}
+    {
+      act === "bike" ? (
+        <path transform={headT} d="M132 94C116 96 100 104 86 118C74 130 60 140 40 144C54 152 74 154 92 146C108 139 120 128 130 116Z" fill={`url(#${id}-hair-back)`} />
+      ) : (
+        <path d="M158 62C134 62 120 78 119 104C118 140 113 168 110 192C108 210 104 226 108 240C111 248 118 250 124 248H196C203 250 210 246 212 238C215 224 210 208 208 190C205 166 202 140 201 104C200 78 183 62 158 62Z" fill={`url(#${id}-hair-back)`} />
+      )
+    }
+
+    {/* black high-waisted wide-leg trousers, pressed creases, and white sneakers */}
+    {
+      desk && (
+        <>
+          <use href={`#${id}-sneaker`} x="132" />
+          <use href={`#${id}-sneaker`} x="188" />
+          <path d="M120 300H200L214 489H166L160 362L154 489H106Z" fill={`url(#${id}-trousers)`} />
+          <path d="M160 312V362M136 318L128 482M184 318L192 482" stroke="#3d3036" stroke-width="1.4" fill="none" opacity="0.65" />
+        </>
+      )
+    }
+    {
+      suited && (
+        <>
+          <use href={`#${id}-sneaker`} x="124" />
+          <use href={`#${id}-sneaker`} x="196" />
+          <path d="M108 296H212L228 490H167L160.5 366L154 490H92Z" fill={act === "dog" ? `url(#${id}-cream)` : `url(#${id}-trousers)`} />
+          <path d="M160.5 318V366M132 316L123 484M189 318L199 484" stroke="#3d3036" stroke-width="1.4" fill="none" opacity="0.65" />
+        </>
+      )
+    }
+    {
+      act === "hike" && (
+        <>
+          {/* straight hiking trousers, and brown boots with butter laces */}
+          <path d="M112 300H208L212 482H166L160.5 368L155 482H108Z" fill={`url(#${id}-trousers)`} />
+          <path d="M160.5 320V368" stroke="#3d3036" stroke-width="1.4" opacity="0.65" />
+          {[131, 189].map((x) => (
+            <g transform={`translate(${x} 0)`}>
+              <path d="M-24 478H22C26 478 27 482 27 487V496C27 501 24 504 19 504H-24C-28 504 -30 501 -30 497V484C-30 480 -27 478 -24 478Z" fill="#5b2f1e" />
+              <path d="M-31 500H28V505C28 508 26 510 23 510H-26C-29 510 -31 508 -31 505Z" fill={INK} />
+              <path d="M-14 483L-4 487M-14 490L-4 494M6 483L-4 487M6 490L-4 494" stroke={BUTTER} stroke-width="1.6" stroke-linecap="round" />
+            </g>
+          ))}
+        </>
+      )
+    }
+
+    {/* at her desk: blazer sleeves, elbows a little out, the hands on the keyboard behind the laptop */}
+    {
+      desk && (
+        <g stroke-linecap="round" fill="none" stroke-linejoin="round">
+          <path d="M108 194L97 250L122 282" stroke={BLAZER} stroke-width="17" />
+          <path d="M212 194L223 250L198 282" stroke={BLAZER_DEEP} stroke-width="17" />
+        </g>
+      )
+    }
+
+    {
+      blazerOn && (
+        <>
+    {/* the white shirt, tucked in; at the desk only the top shows above the laptop */}
+          <path d={desk ? "M114 182C124 172 140 168 160 168S196 172 206 182L218 262H102Z" : "M124 176C134 170 147 167 160 167S186 170 196 176L202 300H118Z"} fill={`url(#${id}-shirt)`}></path>
+          <path d={desk ? "M160 196V262" : "M160 196V294"} stroke={SHIRT_LINE} stroke-width="1.3"></path>
+          {buttons.map((y) => <circle cx="160" cy={y} r="1.9" fill="#f4f1ed" stroke="#cbc4bc" stroke-width="0.7" />)}
+          {
+            suited && (
+              <>
+                {/* the belt, with a small gold buckle */}
+                <path d="M134 292.5H186V301.5H134Z" fill="#2a1c22" />
+                <rect x="154.5" y="292" width="11" height="10" rx="2.4" fill="none" stroke={GOLD} stroke-width="1.7" />
+              </>
+            )
+          }
+
+          {/* the blazer: two fronts, open, with notched lapels and flap pockets */}
+          <path d="M146 173C147 166 152 162 160 162S173 166 174 173L171 175C170 170 166 167 160 167S150 170 149 175Z" fill={BLAZER_DEEP}></path>
+          {
+            [0, 1].map((side) => (
+              <g transform={side ? "translate(320 0) scale(-1 1)" : undefined}>
+                <path d={frontPanel} fill={`url(#${id}-blazer)`} />
+                <path d={lapel} fill={LAPEL} />
+                <path d="M126.5 198.5L151 257" stroke={BLAZER_DEEP} stroke-width="1.3" opacity="0.8" />
+                <path d="M131.5 183.5L137 190" stroke={BLAZER_DEEP} stroke-width="1.1" opacity="0.7" />
+                {!desk && <path d="M113 279.5H139L138.6 284.8H113.4Z" fill={BLAZER_DEEP} opacity="0.75" />}
+              </g>
+            ))
+          }
+          {!desk && <circle cx="172.6" cy="265" r="2.3" fill="#3a0f1c" />}
+
+          {/* neck, the open collar with a thin gold necklace, then the shirt's collar points over the lapels */}
+          <path d="M150 146H170V172C164 177 156 177 150 172Z" fill="#f0c2a5"></path>
+          <path d="M150 150C156 156 164 156 170 150V159C164 164 156 164 150 159Z" fill="#e9ae90" opacity="0.55"></path>
+          <path d="M149 170L160 196L171 170Z" fill="#f0c2a5"></path>
+          <path d="M153 172L160 188L167 172" fill="#e9ae90" opacity="0.35"></path>
+          <path d="M151.4 170.5C153.5 177.5 156.6 182 160 183.4C163.4 182 166.5 177.5 168.6 170.5" stroke={GOLD} stroke-width="0.9" fill="none"></path>
+          <circle cx="160" cy="185.2" r="1.9" fill={GOLD}></circle>
+          <path d="M148 168L136 188L154 192L160 196Z" fill="#ffffff"></path>
+          <path d="M172 168L184 188L166 192L160 196Z" fill="#f7f5f2"></path>
+          <path d="M148 168L136 188L154 192M172 168L184 188L166 192" stroke={SHIRT_LINE} stroke-width="0.9" fill="none" stroke-linejoin="round"></path>
+
+        </>
+      )
+    }
+    {
+      act === "camera" && (
+        <>
+          {/* a soft pink sweater, ribbed at the neck and hem */}
+          <path d="M150 146H170V172C164 177 156 177 150 172Z" fill="#f0c2a5" />
+          <path d="M150 150C156 156 164 156 170 150V159C164 164 156 164 150 159Z" fill="#e9ae90" opacity="0.55" />
+          <path d="M104 198C106 184 114 177 126 173L148 166H172L194 173C206 177 214 184 216 198L219 300C200 307 180 309 160 309S120 307 101 300Z" fill={SWEATER} />
+          <path d="M104 198C106 184 114 177 126 173L130 307C118 306 108 303 101 300Z" fill={SWEATER_DEEP} opacity="0.55" />
+          <path d="M216 198C214 184 206 177 194 173L190 307C202 306 212 303 219 300Z" fill={SWEATER_DEEP} opacity="0.55" />
+          <path d="M145 167C150 177 170 177 175 167" stroke={SWEATER_DEEP} stroke-width="5" fill="none" stroke-linecap="round" />
+          <path d="M102 298C121 305 199 305 218 298" stroke={SWEATER_DEEP} stroke-width="7" fill="none" />
+        </>
+      )
+    }
+    {
+      act === "learn" && (
+        <>
+          {/* a white tee under a long cream cardigan */}
+          <path d="M150 146H170V172C164 177 156 177 150 172Z" fill="#f0c2a5" />
+          <path d="M150 150C156 156 164 156 170 150V159C164 164 156 164 150 159Z" fill="#e9ae90" opacity="0.55" />
+          <path d="M122 178C132 171 146 168 160 168S188 171 198 178L204 304H116Z" fill={`url(#${id}-shirt)`} />
+          <path d="M149 169C152 178 168 178 171 169" stroke={SHIRT_LINE} stroke-width="2" fill="none" />
+          {[0, 1].map((side) => (
+            <g transform={side ? "translate(320 0) scale(-1 1)" : undefined}>
+              <path d="M150 169C140 171 122 175 112 181C105 185 102 192 102 201L100 320C114 324 132 324 146 322L151 242Z" fill={CARDIGAN} />
+              <path d="M102 201C102 192 105 185 112 181L117 323C110 323 104 322 100 320Z" fill={CARDIGAN_DEEP} opacity="0.75" />
+              <path d="M150 170L151 242L146 322" stroke={CARDIGAN_DEEP} stroke-width="3" fill="none" />
+            </g>
+          ))}
+          {[256, 278, 300].map((y) => (
+            <circle cx="147.6" cy={y} r="2.3" fill={CARDIGAN_DEEP} />
+          ))}
+        </>
+      )
+    }
+    {
+      act === "dog" && (
+        <>
+          {/* a long charcoal coat, open over a black top, and a wine scarf */}
+          <path d="M150 146H170V172C164 177 156 177 150 172Z" fill="#f0c2a5" />
+          <path d="M150 150C156 156 164 156 170 150V159C164 164 156 164 150 159Z" fill="#e9ae90" opacity="0.55" />
+          <path d="M124 176C134 170 147 167 160 167S186 170 196 176L202 302H118Z" fill={INK} />
+          {[0, 1].map((side) => (
+            <g transform={side ? "translate(320 0) scale(-1 1)" : undefined}>
+              <path d="M150 168C140 170 121 174 111 180C104 184 101 191 101 200L97 404C112 408 132 409 150 407L156 252Z" fill={COAT} />
+              <path d="M101 200C101 191 104 184 111 180L115 408C107 407 101 406 97 404Z" fill={COAT_DEEP} />
+              <path d="M150 168L132 186L138 192L128 200L156 252Z" fill="#4a3d44" />
+            </g>
+          ))}
+          <path d="M141 164C147 177 173 177 179 164L183 176C175 191 145 191 137 176Z" fill="#871f3e" />
+          <path d="M149 184L143 254C148 257 156 257 161 254L163 186Z" fill="#871f3e" />
+          <path d="M150 186L145 252" stroke={BLAZER} stroke-width="1" />
+          <path d="M145 256V261M149.5 256.5V262M154 256.5V262M158.5 256V261" stroke="#871f3e" stroke-width="1.6" stroke-linecap="round" />
+        </>
+      )
+    }
+    {
+      act === "hike" && (
+        <>
+          {/* neck, then a butter hiking jacket zipped up to a stand-up collar, over the backpack's wine straps and hip belt */}
+          <path d="M150 146H170V172C164 177 156 177 150 172Z" fill="#f0c2a5" />
+          <path d="M150 150C156 156 164 156 170 150V159C164 164 156 164 150 159Z" fill="#e9ae90" opacity="0.55" />
+          <path d="M104 196C106 183 114 176 126 172L148 165H172L194 172C206 176 214 183 216 196L222 302C204 309 182 312 160 312S116 309 98 302Z" fill="#f2cd5c" />
+          <path d="M104 196C106 183 114 176 126 172L128 310C116 308 106 306 98 302Z" fill="#e2b743" />
+          <path d="M216 196C214 183 206 176 194 172L192 310C204 308 214 306 222 302Z" fill="#e2b743" />
+          <path d="M146 166C147 159 152 156 160 156S173 159 174 166L172 178C168 174 164 173 160 173S152 174 148 178Z" fill="#e2b743" />
+          <path d="M160 173V311" stroke={INK} stroke-width="1.6" />
+          <path d="M156.5 182H163.5" stroke={INK} stroke-width="2.6" stroke-linecap="round" />
+          <path d="M120 236H142M178 236H200" stroke="#d4a838" stroke-width="2" stroke-linecap="round" />
+          <path d="M141 170C138 200 135 240 132 290M179 170C182 200 185 240 188 290" stroke={BLAZER} stroke-width="10" stroke-linecap="round" fill="none" />
+          <path d="M136 226H184" stroke={BLAZER} stroke-width="4" />
+          <rect x="154.5" y="222" width="11" height="8" rx="2" fill={INK} />
+          <path d="M100 292C126 300 194 300 220 292" stroke={BLAZER} stroke-width="8" fill="none" stroke-linecap="round" />
+          <rect x="152" y="289" width="16" height="11" rx="2.5" fill={INK} />
+        </>
+      )
+    }
+
+    {/* standing easy: her right arm relaxed at her side, her left hand in her trouser pocket */}
+    {
+      (pose === "hero" || act === "dog") && (
+        <g stroke-linecap="round" fill="none">
+          {/* her right arm (our left): blazer sleeve, a white shirt cuff, the hand relaxed, back towards us */}
+          <path d="M107 194L99.5 277" stroke={sleeve} stroke-width="20.5" />
+          <path d="M99.5 277L102.6 343" stroke={sleeve} stroke-width="18.5" stroke-linecap="butt" />
+          <path d="M103.5 262C100.6 270 99 278 99.6 288" stroke={sleeveDeep} stroke-width="1.2" opacity="0.8" />
+          <path d="M102.5 342.4L102.8 349" stroke="#ffffff" stroke-width="15.4" stroke-linecap="butt" />
+          <path d="M94.9 348.6H110.5" stroke={SHIRT_LINE} stroke-width="0.8" />
+          {/* the hand, back towards us: four fingers (the middle one longest) and the thumb resting by the index finger */}
+          <g stroke="none" fill={SKIN}>
+            <path d="M95.9 348.6H109.7C110.9 352.6 111.2 357.4 110.6 362.6H95.2C94.6 357.4 94.8 352.6 95.9 348.6Z" />
+            <rect x="95.1" y="357" width="3.7" height="14.6" rx="1.85" />
+            <rect x="98.9" y="357" width="3.8" height="18" rx="1.9" />
+            <rect x="102.8" y="357" width="3.8" height="19.4" rx="1.9" />
+            <rect x="106.7" y="357" width="3.7" height="17" rx="1.85" />
+            <rect x="109.3" y="351.5" width="4.5" height="15" rx="2.25" transform="rotate(-9 111.5 352)" />
+          </g>
+          <path d="M98.85 364.5V369M102.75 364.5V370.5M106.65 364.5V369.5" stroke={SKIN_LINE} stroke-width="0.7" />
+          <path d="M96.5 352.5C100 353.8 105 353.8 108.5 352.5" stroke="#eab79a" stroke-width="1" opacity="0.7" />
+
+          {/* her left arm (our right): elbow out at the waist, the hand slipped into her trouser pocket */}
+          <path d="M213 194L230 271" stroke={sleeve} stroke-width="20" />
+          <path d="M230 271L203.5 311.5" stroke={sleeve} stroke-width="18" stroke-linecap="butt" />
+          <path d="M225.5 258C228.4 264 230.4 271 230.8 279" stroke={sleeveDeep} stroke-width="1.2" opacity="0.8" />
+          <path d="M204.1 310.6L200.4 316.3" stroke="#ffffff" stroke-width="16" stroke-linecap="butt" />
+          {/* the front of the pocket, over her hand, and the pocket's opening */}
+          <path d="M196 303.6L211.5 331L213 352H190V303.6Z" fill={act === "dog" ? COAT : `url(#${id}-trousers)`} stroke="none" />
+          <path d="M196 303.6C200.4 313.4 205.4 322.6 211.5 331" stroke="#55444b" stroke-width="1.5" />
+          <path d="M189.1 320L191.4 352" stroke="#3d3036" stroke-width="1.4" opacity="0.65" />
+        </g>
+      )
+    }
+
+    {
+      (act === "camera" || act === "learn") && (
+        <g stroke-linecap="round" fill="none">
+          {/* elbows by her sides, forearms up to her hands in front of her chest */}
+          <path d="M107 194L100 264" stroke={holdSleeve} stroke-width="20.5" />
+          <path d="M100 264L126 242" stroke={holdSleeve} stroke-width="18.5" />
+          <path d="M213 194L220 264" stroke={holdSleeve} stroke-width="20" />
+          <path d="M220 264L194 242" stroke={holdSleeveDeep} stroke-width="18" />
+          <path d="M104.5 256C101.6 246 101.8 234 103.6 222" stroke={holdSleeveDeep} stroke-width="1.2" opacity="0.8" />
+        </g>
+      )
+    }
+    {
+      act === "hike" && (
+        <g stroke-linecap="round" fill="none">
+          {/* her right arm (our left) down to her trekking pole, her left hand up on the backpack strap */}
+          <path d="M107 196L98 278" stroke="#e2b743" stroke-width="20.5" />
+          <path d="M98 278L95 336" stroke="#f2cd5c" stroke-width="18.5" />
+          <path d="M213 196L224 262" stroke="#e2b743" stroke-width="20" />
+          <path d="M224 262L194 238" stroke="#f2cd5c" stroke-width="18" />
+        </g>
+      )
+    }
+    {
+      act === "bike" && (
+        <>
+          {/* her gravel bike, side on: knobbly tyres, a wine frame, flared drop bars */}
+          {[30, 262].map((cx) => (
+            <g>
+              <circle cx={cx} cy="448" r="53" fill="none" stroke="#3a2d33" stroke-width="2.4" />
+              <path d={`M${cx} 395V501M${cx - 53} 448H${cx + 53}M${cx - 37.5} 410.5L${cx + 37.5} 485.5M${cx + 37.5} 410.5L${cx - 37.5} 485.5`} stroke="#a89ba1" stroke-width="1.2" />
+              <circle cx={cx} cy="448" r="58" fill="none" stroke={INK} stroke-width="9" />
+              <circle cx={cx} cy="448" r="63" fill="none" stroke={INK} stroke-width="3.6" stroke-dasharray="3.4 5" />
+              <circle cx={cx} cy="448" r="6.5" fill={INK} />
+            </g>
+          ))}
+          <g stroke="#871f3e" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <path d="M138 452L112 340L228 334L240 380Z" />
+            <path d="M138 452L30 448L112 340" />
+            <path d="M240 380L262 448" />
+          </g>
+          <path d="M112 340L106 318" stroke={INK} stroke-width="6" stroke-linecap="round" />
+          <path d="M84 314C86 310 92 309 100 309H124C129 309 130 313 127 316L120 320H92C87 320 83 318 84 314Z" fill={INK} />
+          <path d="M228 334L250 326" stroke={INK} stroke-width="7" stroke-linecap="round" />
+          <path d="M248 326C264 323 270 336 266 352C263 364 254 368 247 364" stroke={INK} stroke-width="7" fill="none" stroke-linecap="round" />
+          <circle cx="138" cy="452" r="15" fill="none" stroke={INK} stroke-width="4" />
+
+          {/* her far leg, the crank, the jersey, her near leg and arm; her head leans forward with her (headT) */}
+          <path d="M118 322L172 386L120 449" stroke="#3a2d33" stroke-width="24" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M104 444H128C134 444 139 448 139 453V457H104Z" fill="#e4ddd6" />
+          <path d="M116 452H160" stroke={INK} stroke-width="6" stroke-linecap="round" />
+          <path d="M100 320C97 308 103 298 112 292L166 240C175 231 192 231 201 240C210 249 210 262 201 271L143 334C134 343 116 343 106 334Z" fill="#871f3e" />
+          <path d="M100 320C97 308 103 298 112 292L132 274L128 340C120 342 112 339 106 334Z" fill={BLAZER} opacity="0.6" />
+          <path d="M141 267L178 298" stroke={BUTTER} stroke-width="7" />
+          <path d="M124 326L188 372L162 447" stroke={INK} stroke-width="26" stroke-linecap="round" stroke-linejoin="round" fill="none" />
+          <path d="M148 441H175C182 441 188 445 188 451V457H148Z" fill="#fdfcfa" />
+          <path d="M148 453.5H188" stroke={BUTTER} stroke-width="2" />
+          <path d="M213 224L205 240" stroke="#e9ae90" stroke-width="15" stroke-linecap="round" />
+          <path d="M190 254L222 292" stroke="#871f3e" stroke-width="19" stroke-linecap="round" />
+          <path d="M221 291L250 322" stroke={SKIN} stroke-width="13" stroke-linecap="round" />
+          <ellipse cx="252.5" cy="324" rx="10.5" ry="8.5" fill={BUTTER} />
+        </>
+      )
+    }
+
+    <g transform={headT}>
+    {/* face */}
+    <path d="M130 110C130 88 142 75 160 75S190 88 190 110C190 132 180 148 160 150C140 148 130 132 130 110Z" fill={`url(#${id}-skin)`}></path>
+
+    {/* on our right the hair goes behind her ear and falls forward over her shoulder */}
+    <path clip-path={act === "bike" ? `url(#${id}-tied)` : undefined} d="M192 108C199 118 200 138 200 158C200 178 205 196 206 214C207 230 210 242 202 250C196 255 189 252 188 244C186 230 188 214 186 198C184 178 189 150 190 128C190 120 191 113 192 108Z" fill={`url(#${id}-hair)`}></path>
+    {/* her left ear (our right), with a small gold hoop */}
+    <ellipse cx="188.8" cy="115" rx="4.4" ry="6.8" fill={SKIN}></ellipse>
+    <circle cx="189.6" cy="127.4" r="4.2" fill="none" stroke={GOLD} stroke-width="1.6"></circle>
+    <path d="M186.4 125.2A4.2 4.2 0 0 1 189.6 123.2" fill="none" stroke="#fff3c9" stroke-width="0.9" stroke-linecap="round"></path>
+    <path d="M158 66C173 66 185 74 190 88C192 96 192 104 191 110C189 102 186 96 181 91C175 85 167 81 160 80C159.5 75 159 70 158 66Z" fill={`url(#${id}-hair)`}></path>
+
+    {/* parted near the middle; on our left the hair falls over her ear and down over her shoulder */}
+    <path clip-path={act === "bike" ? `url(#${id}-tied)` : undefined} d="M158 66C143 66 131 76 128 93C125 110 126 128 125 146C124 166 120 184 117 202C114 220 110 236 116 248C121 256 131 255 134 247C137 234 136 216 138 198C140 176 137 154 136 132C135 114 140 98 150 88C153 85 156 82 158 80C158.6 75 158.6 70 158 66Z" fill={`url(#${id}-hair)`}></path>
+    <path d="M158.2 67C158.4 72 158.5 76 158.3 80" stroke="#7e5c3f" stroke-width="1.2" stroke-linecap="round" fill="none" opacity="0.6"></path>
+    {/* soft shine on the crown, and a few strands */}
+    <path d="M134 86C140 76 148 70 155 69M162 69C171 70 179 75 184 82" stroke="#d9b98a" stroke-width="3.4" stroke-linecap="round" fill="none" opacity="0.7"></path>
+    <path clip-path={act === "bike" ? `url(#${id}-tied)` : undefined} d="M129 118C128 158 125 196 119 232M195 132C196 166 200 200 203 232M134 104C132 124 132 142 132 160" stroke="#8f6a48" stroke-width="1.1" stroke-linecap="round" fill="none" opacity="0.35"></path>
+
+    {
+      act === "hike" && (
+        <>
+          {/* a wine bucket hat */}
+          <path d="M136 87L139.5 68C140.5 63 148 60.5 160 60.5S179.5 63 180.5 68L184 87Z" fill="#7a2a40" />
+          <path d="M137 80.5H183V86.5H137Z" fill={INK} opacity="0.8" />
+          <path d="M116 93.5C122 87 140 84.5 160 84.5S198 87 204 93.5C200 98.5 186 100 160 99S119.5 98.5 116 93.5Z" fill={BLAZER} />
+          <path d="M122 93C134 90.5 146 89.8 160 89.8S186 90.5 198 93" stroke="#4e1424" stroke-width="1" fill="none" opacity="0.6" />
+        </>
+      )
+    }
+    {
+      act === "bike" && (
+        <>
+          {/* her helmet: dark shell, butter vents, straps down to the chin */}
+          <path d="M130 99C135 119 143 139 154 149M190 99C185 119 177 139 166 149" stroke={INK} stroke-width="1.5" fill="none" opacity="0.85" />
+          <path d="M124 97C122 75 138 58 160 58S198 75 196 97C190 92.5 176 89.5 160 89.5S130 92.5 124 97Z" fill={INK} />
+          <path d="M143 67L145.5 76M152 63.5L153 73M168 63.5L167 73M177 67L174.5 76M133.5 78L137.5 84M186.5 78L182.5 84" stroke={BUTTER} stroke-width="3" stroke-linecap="round" fill="none" />
+          <path d="M124 97C130 92.5 145 89.5 160 89.5S190 92.5 196 97L194.6 100C188.6 96.6 175 94.4 160 94.4S131.4 96.6 125.4 100Z" fill="#3a2d33" />
+          {/* the short visor of a trail helmet */}
+          <path d="M138 94C145 91.4 152 90.6 160 90.6S175 91.4 182 94L180 99.5C174 97.4 167 96.6 160 96.6S146 97.4 140 99.5Z" fill={INK} />
+        </>
+      )
+    }
+
+    {/* brows, light blue-grey eyes (looking down at the laptop at her desk), a warm smile */}
+    <path d="M141.5 103.6C145.5 100.6 151 100.6 155 102.8M166 102.8C170 100.6 175.5 100.6 179.5 103.6" stroke="#9e7a56" stroke-width="2.3" stroke-linecap="round" fill="none"></path>
+    {
+      desk || act === "learn" ? (
+        <>
+          <path d="M144.8 115.2A4.4 3.8 0 0 0 153.6 115.2Z" fill="#5a7a99" />
+          <path d="M167.8 115.2A4.4 3.8 0 0 0 176.6 115.2Z" fill="#5a7a99" />
+          <circle cx="149.2" cy="116.4" r="1.6" fill="#24313f" />
+          <circle cx="172.2" cy="116.4" r="1.6" fill="#24313f" />
+          <circle cx="150.6" cy="116.6" r="1" fill="#ffffff" />
+          <circle cx="173.6" cy="116.6" r="1" fill="#ffffff" />
+          <path d="M143.4 115C146 112.6 152.4 112.6 155 115M166.4 115C169 112.6 175.4 112.6 178 115" stroke="#3a2a2a" stroke-width="1.7" stroke-linecap="round" fill="none" />
+        </>
+      ) : (
+        <>
+          <ellipse cx="149" cy="114" rx="4.2" ry="5" fill="#5a7a99" />
+          <ellipse cx="172" cy="114" rx="4.2" ry="5" fill="#5a7a99" />
+          <circle cx="149" cy="114.4" r="2.1" fill="#24313f" />
+          <circle cx="172" cy="114.4" r="2.1" fill="#24313f" />
+          <circle cx="150.4" cy="112.4" r="1.4" fill="#ffffff" />
+          <circle cx="173.4" cy="112.4" r="1.4" fill="#ffffff" />
+          <path d="M143.5 110.5C145 108.6 147 107.8 149 108M177.5 110.5C176 108.6 174 107.8 172 108" stroke="#3a2a2a" stroke-width="1.6" stroke-linecap="round" fill="none" />
+        </>
+      )
+    }
+    <path d="M160.5 118C160 121 159 124 160.5 125.5" stroke="#d99a7d" stroke-width="1.8" stroke-linecap="round" fill="none"></path>
+    {
+      hero || (act && act !== "learn") ? (
+        <path d="M151 133C156 139.5 165 139.5 170 133C165 136 156 136 151 133Z" fill="#a3424f" stroke="#a3424f" stroke-width="1.6" stroke-linejoin="round" />
+      ) : (
+        <path d="M152 134C157 138.5 164 138.5 169 134" stroke="#a3424f" stroke-width="2.4" stroke-linecap="round" fill="none" />
+      )
+    }
+
+    </g>
+
+    {
+      (act === "camera" || act === "learn") && (
+        <>
+          {/* her hands, one on each side of what she holds */}
+          <path d="M112 222C112 216 116 213 121 213H130V254H121C116 254 112 250 112 245Z" fill={SKIN} />
+          <path d="M208 222C208 216 204 213 199 213H190V254H199C204 254 208 250 208 245Z" fill={SKIN} />
+        </>
+      )
+    }
+    {
+      act === "camera" && (
+        <>
+          {/* the strap round her neck, the camera, and the click */}
+          <path d="M131 218L150 177M189 218L170 177" stroke="#871f3e" stroke-width="2.4" stroke-linecap="round" fill="none" />
+          <rect x="139" y="202" width="20" height="12" rx="3" fill={INK} />
+          <rect x="124" y="209" width="72" height="46" rx="9" fill={INK} />
+          <rect x="124" y="209" width="72" height="11" rx="5.5" fill="#3a2d33" />
+          <circle cx="185" cy="207" r="4" fill="#871f3e" />
+          <circle cx="160" cy="236" r="16" fill="#3a2d33" />
+          <circle cx="160" cy="236" r="11.5" fill="#5a7a99" />
+          <circle cx="160" cy="236" r="6" fill="#24313f" />
+          <circle cx="155.5" cy="231.5" r="3.2" fill="#ffffff" opacity="0.8" />
+          <path d="M115 226H127M115 234H127M115 242H127M193 226H205M193 234H205M193 242H205" stroke={SKIN_LINE} stroke-width="1" stroke-linecap="round" />
+          <path d={sparkle(234, 186, 12)} fill={BUTTER} />
+          <path d={sparkle(254, 212, 6)} fill="#871f3e" opacity="0.6" />
+        </>
+      )
+    }
+    {
+      act === "learn" && (
+        <>
+          {/* an open book (we see its cover) and new ideas around her: a light bulb and sparkles */}
+          <rect x="123" y="204" width="74" height="9" rx="2" fill="#f4efe9" />
+          <rect x="120" y="209" width="80" height="48" rx="5" fill="#871f3e" />
+          <path d="M160 209V257" stroke={BLAZER_DEEP} stroke-width="2.2" />
+          <path d={sparkle(140, 233, 9)} fill={BUTTER} />
+          <path d="M115 226H127M115 234H127M115 242H127M193 226H205M193 234H205M193 242H205" stroke={SKIN_LINE} stroke-width="1" stroke-linecap="round" />
+          <circle cx="240" cy="88" r="15" fill={BUTTER} />
+          <path d="M233 101H247V109C247 111 245 113 243 113H237C235 113 233 111 233 109Z" fill="#c9a23f" />
+          <path d="M240 60V66M262 72L257.5 76.5M218 72L222.5 76.5M268 92H262M212 92H218" stroke={BUTTER} stroke-width="3" stroke-linecap="round" />
+          <path d={sparkle(82, 120, 10)} fill={BUTTER} />
+          <path d={sparkle(258, 140, 6)} fill="#871f3e" opacity="0.6" />
+        </>
+      )
+    }
+    {
+      act === "dog" && (
+        <>
+          {/* the lead from her hand to his collar, and the dachshund trotting ahead in his burgundy pullover */}
+          <path d="M101 372C82 398 52 418 6 428" stroke="#871f3e" stroke-width="2.6" fill="none" stroke-linecap="round" />
+          <path d="M86 446C97 438 101 428 99 416" stroke="#5b2f1e" stroke-width="7" stroke-linecap="round" fill="none" />
+          <path d="M8 462V492M22 464V492M64 464V492M78 462V492" stroke="#5b2f1e" stroke-width="10" stroke-linecap="round" />
+          <path d="M2 495H14M16 495H28M58 495H70M72 495H84" stroke="#c98a55" stroke-width="6" stroke-linecap="round" />
+          <rect x="-2" y="433" width="96" height="36" rx="18" fill="#6b3a26" />
+          <path d="M46 433.5H16C6 433.5 -2 441.5 -2 451.5S6 469.5 16 469.5H46Z" fill="#871f3e" />
+          <path d="M46 434V469" stroke={BLAZER_DEEP} stroke-width="2" />
+          <ellipse cx="-12" cy="428" rx="19" ry="16" fill="#6b3a26" />
+          <ellipse cx="-30" cy="436" rx="12" ry="8" fill="#c98a55" />
+          <circle cx="-40" cy="434" r="3.8" fill={INK} />
+          <path d="M-3 419C5 425 7 443 1 451C-5 447 -9 435 -7 423Z" fill="#4a2416" />
+          <circle cx="-16" cy="424" r="2.8" fill={INK} />
+          <circle cx="-15" cy="423" r="0.9" fill="#ffffff" />
+          <circle cx="-14" cy="416.5" r="2.6" fill="#c98a55" />
+          <path d="M4 419V445" stroke={BUTTER} stroke-width="4" stroke-linecap="round" />
+        </>
+      )
+    }
+    {
+      act === "hike" && (
+        <>
+          {/* her trekking pole, one hand round it, the other on the strap */}
+          <path d="M100 300L72 508" stroke={INK} stroke-width="4" stroke-linecap="round" />
+          <path d="M99.6 300L97.4 318" stroke="#871f3e" stroke-width="7" stroke-linecap="round" />
+          <circle cx="95" cy="344" r="10" fill={SKIN} />
+          <circle cx="190" cy="236" r="9" fill={SKIN} />
+        </>
+      )
+    }
+    {
+      desk && (
+        <>
+          {/* the desk */}
+          <rect x="36" y="312" width="8" height="194" rx="3" fill={INK} opacity="0.85" />
+          <rect x="276" y="312" width="8" height="194" rx="3" fill={INK} opacity="0.85" />
+          <rect x="18" y="298" width="284" height="16" rx="8" fill="#ffffff" />
+          <rect x="18" y="308" width="284" height="6" rx="3" fill="#e7e1e4" />
+          {/* laptop, lid towards us, with a "j" sticker */}
+          <ellipse cx="160" cy="300" rx="66" ry="4" fill={INK} opacity="0.12" />
+          <rect x="100" y="212" width="120" height="88" rx="10" fill={`url(#${id}-lid)`} />
+          <rect x="100" y="294" width="120" height="6" rx="3" fill="#cfc6cc" />
+          <circle cx="160" cy="250" r="17" fill="#871f3e" />
+          <path d="M164.5 240.5v9.5c0 4-2.3 5.8-5.8 5.8s-5.7-2.3-5.7-5" stroke="#ffffff" stroke-width="3.4" stroke-linecap="round" fill="none" />
+          <path d="M153.5 239.5l.8 2.1 2.1.8-2.1.8-.8 2.1-.8-2.1-2.1-.8 2.1-.8Z" fill="#ffffff" />
+          <rect x="192" y="274" width="16" height="11" rx="3.5" fill={BUTTER} transform="rotate(-8 200 280)" />
+        </>
+      )
+    }
+  </g>
+</svg>

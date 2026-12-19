@@ -1,0 +1,66 @@
+---
+// A project's stage: its own colours (from Julija's moodboard) with its screens on it, three phones
+// fanned out, or a laptop with another window behind it. The gallery card and the top of the case study
+// use it; the stage carries a view-transition name, so opening a case study grows the card's stage into
+// the page's (and closing shrinks it back). Hovering its card (a
+// parent with `group/card`) fans the screens out. Decorative: the case study shows every screen again,
+// described, in its tour.
+import { Image } from "astro:assets";
+import Device from "./Device.astro";
+import type { Project } from "../../data/work";
+
+interface Props {
+  project: Project;
+  /** How large it is shown, for picking image files. */
+  size: "card" | "wide" | "hero";
+  eager?: boolean;
+  class?: string;
+}
+
+const { project: p, size, eager = false, class: className } = Astro.props;
+const phones = p.showcase.every((s) => s.device === "phone");
+const [a, b, c] = p.showcase;
+const phoneSizes = { card: "(min-width: 1024px) 150px, 26vw", wide: "(min-width: 1024px) 180px, 26vw", hero: "(min-width: 1024px) 170px, 28vw" }[size];
+const laptopSizes = { card: "(min-width: 1024px) 430px, 80vw", wide: "(min-width: 1024px) 520px, 80vw", hero: "(min-width: 1024px) 480px, 82vw" }[size];
+const ease = "transition-transform duration-700 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none";
+---
+
+<div
+  aria-hidden="true"
+  class:list={["@container relative isolate overflow-hidden", className]}
+  style={`background:${p.theme.stage};view-transition-name:work-${p.id}`}
+  data-showcase={p.id}
+>
+  {/* soft light in the project's colour behind the screens */}
+  <div class="absolute top-[12%] left-1/2 -z-10 aspect-square w-[70%] -translate-x-1/2 rounded-full opacity-60 blur-[6cqw]" style={`background:${p.theme.glow}`}></div>
+  {
+    phones && a && b && c ? (
+      <>
+        <div class={`absolute top-[19cqw] left-[12cqw] w-[23cqw] -rotate-[7deg] group-hover/card:-translate-x-[4cqw] group-hover/card:-translate-y-[1.5cqw] group-hover/card:-rotate-[11deg] ${ease}`}>
+          <Device screen={a} sizes={phoneSizes} crop eager={eager} decorative />
+        </div>
+        <div class={`absolute top-[19cqw] right-[12cqw] w-[23cqw] rotate-[7deg] group-hover/card:translate-x-[4cqw] group-hover/card:-translate-y-[1.5cqw] group-hover/card:rotate-[11deg] ${ease}`}>
+          <Device screen={c} sizes={phoneSizes} crop eager={eager} decorative />
+        </div>
+        <div class={`absolute top-[9cqw] left-1/2 w-[27cqw] -translate-x-1/2 group-hover/card:-translate-y-[2.5cqw] ${ease}`}>
+          <Device screen={b} sizes={phoneSizes} crop eager={eager} decorative />
+        </div>
+      </>
+    ) : (
+      a && (
+        <>
+          {b && (
+            <div class={`absolute top-[8cqw] left-[5cqw] w-[58cqw] -rotate-[4deg] group-hover/card:-translate-x-[2.5cqw] group-hover/card:-translate-y-[2cqw] group-hover/card:-rotate-[6deg] ${ease}`}>
+              <div class="overflow-hidden rounded-[1.6cqw] shadow-[0_3cqw_6cqw_-3cqw_rgb(0_0_0/0.55)] ring-1 ring-white/15">
+                <Image src={b.image} alt="" widths={[400, 700, 1000]} sizes={laptopSizes} quality={78} loading={eager ? "eager" : "lazy"} decoding="async" class="block h-auto w-full opacity-90" />
+              </div>
+            </div>
+          )}
+          <div class={`absolute top-[21cqw] left-[17cqw] w-[78cqw] group-hover/card:-translate-y-[2cqw] ${ease}`}>
+            <Device screen={a} sizes={laptopSizes} eager={eager} decorative />
+          </div>
+        </>
+      )
+    )
+  }
+</div>

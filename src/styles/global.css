@@ -1,0 +1,973 @@
+@import "tailwindcss";
+
+/*
+ * Fonts: Bricolage Grotesque for headings and the logo, DM Sans for everything you read.
+ * Both are variable fonts with an optical-size axis, so each size is drawn for its size:
+ * headings stay crisp, body text stays open and easy to read. Self-hosted copies of the
+ * Google Fonts files (latin and latin-ext); both licensed under the SIL Open Font License 1.1.
+ */
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/fonts/bricolage-grotesque-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Bricolage Grotesque";
+  font-style: normal;
+  font-weight: 200 800;
+  font-display: swap;
+  src: url(/fonts/bricolage-grotesque-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(/fonts/dm-sans-latin-ext.woff2) format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "DM Sans";
+  font-style: normal;
+  font-weight: 100 1000;
+  font-display: swap;
+  src: url(/fonts/dm-sans-latin.woff2) format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+/*
+ * Colours: two brand colours on warm white.
+ *  - Wine, the colour of the dachshund's pullover: buttons, links, highlights and one dark band per page.
+ *  - Butter: small happy accents (the highlighter, badges, the odd sticker).
+ * Everything else is warm neutrals. Every text pairing passes WCAG AA, most pass AAA
+ * (white on wine 9.1:1, ink on butter 12.3:1, muted text on white 7.2:1).
+ */
+:root {
+  --radius: 1rem;
+  --background: oklch(98.5% 0.005 80); /* #fcfaf6 warm white */
+  --foreground: oklch(22% 0.02 350); /* #22171c ink */
+  --card: oklch(100% 0 0);
+  --card-foreground: oklch(22% 0.02 350);
+  --muted: oklch(95.6% 0.007 80); /* #f3f0eb chips */
+  --muted-foreground: oklch(46% 0.02 350); /* #61545a */
+  --line: oklch(91.5% 0.008 350); /* #e7e1e4 hairlines */
+  --primary: oklch(42% 0.14 8); /* #871f3e wine */
+  --primary-hover: oklch(37% 0.13 8); /* #741432 */
+  --primary-foreground: oklch(99% 0 0);
+  --primary-soft: oklch(95.5% 0.022 8); /* #feeaed */
+  --primary-tint: oklch(90% 0.045 8); /* #fad2d8 */
+  --secondary: oklch(88.5% 0.125 92); /* #f7d772 butter */
+  --secondary-foreground: oklch(22% 0.02 350);
+  --secondary-soft: oklch(96.6% 0.045 92); /* #fff4d2 */
+  --dark: oklch(23% 0.055 6); /* #311019 wine-black band */
+  --dark-2: oklch(29% 0.07 6); /* #471a26 */
+  --ring: oklch(42% 0.14 8);
+}
+
+@theme inline {
+  --font-sans: "DM Sans", system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque", system-ui, sans-serif;
+
+  /* Radius scale derived from --radius: rounded-3xl is 28px, rounded-2xl 24px, rounded-xl 20px. */
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-line: var(--line);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-soft: var(--primary-soft);
+  --color-primary-tint: var(--primary-tint);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary-soft: var(--secondary-soft);
+  --color-dark: var(--dark);
+  --color-dark-2: var(--dark-2);
+  --color-ring: var(--ring);
+
+  /* Soft, layered shadows instead of outlines. */
+  --shadow-soft: 0 1px 2px oklch(22% 0.02 350 / 0.05), 0 10px 28px -14px oklch(22% 0.02 350 / 0.16);
+  --shadow-lift: 0 2px 6px oklch(22% 0.02 350 / 0.06), 0 26px 54px -20px oklch(30% 0.08 8 / 0.34);
+}
+
+@layer base {
+  * {
+    border-color: var(--line);
+  }
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection {
+    background-color: var(--secondary);
+    color: var(--foreground);
+  }
+  /* One clear focus ring for every link, button and field. */
+  :focus-visible {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/*
+ * Type scale, shared by every page. One H1 per page, H2 for sections, H3 for cards;
+ * an eyebrow above a heading, a lead paragraph under it, then body copy.
+ */
+@layer components {
+  .eyebrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
+    line-height: 1.4;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--primary);
+  }
+  .eyebrow::before {
+    content: "";
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 999px;
+    background: var(--secondary);
+    box-shadow: 0 0 0 3px var(--secondary-soft);
+  }
+  .heading-1 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2.5rem, 1.55rem + 3.5vw, 4.125rem);
+    line-height: 1.03;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .heading-2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .heading-3 {
+    font-family: var(--font-display);
+    font-weight: 650;
+    font-size: 1.3125rem;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .lead {
+    font-size: clamp(1.125rem, 1.05rem + 0.3vw, 1.25rem);
+    line-height: 1.6;
+    color: oklch(32% 0.02 350);
+    text-wrap: pretty;
+  }
+  .copy {
+    font-size: 1.0625rem;
+    line-height: 1.7;
+    color: var(--muted-foreground);
+    text-wrap: pretty;
+  }
+  /* A butter highlighter stroke behind a few words. */
+  .marker {
+    background: linear-gradient(transparent 60%, var(--secondary) 60%, var(--secondary) 92%, transparent 92%);
+    box-decoration-break: clone;
+    -webkit-box-decoration-break: clone;
+    padding-inline: 0.06em;
+  }
+  /* The backdrop of every hero picture and project frame: a smooth wash of soft wine and butter light
+     on white. No pattern, so the pictures in front stay calm. */
+  .stage {
+    background:
+      radial-gradient(120% 90% at 0% 0%, var(--primary-soft) 0%, transparent 60%),
+      radial-gradient(90% 80% at 100% 100%, var(--secondary-soft) 0%, transparent 65%),
+      var(--card);
+  }
+}
+
+/*
+ * The little product UIs that illustrate the site (hero stages, cards). Charts, bars, ticks and
+ * progress play once as they come into view (they wait while off-screen: [data-paused]); typing,
+ * floating and pulses loop gently. With reduced motion every piece shows its finished state.
+ */
+.ui-float {
+  animation: ui-float 7s ease-in-out infinite;
+}
+.ui-type {
+  animation: ui-type 11s infinite both;
+  animation-delay: var(--d, 0s);
+}
+.ui-caret {
+  animation: ui-caret 1s steps(1) infinite;
+}
+.ui-draw {
+  stroke-dasharray: 1;
+  animation: ui-draw 2.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.ui-grow {
+  transform-origin: left center;
+  animation: ui-grow 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.ui-rise {
+  transform-origin: bottom;
+  animation: ui-rise 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
+  animation-delay: var(--d, 0s);
+}
+.ui-check {
+  animation: ui-check 0.55s ease-out both;
+  animation-delay: var(--d, 0s);
+}
+.ui-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: ui-pulse 2.2s ease-out infinite;
+}
+.ui-cycle {
+  animation: ui-cycle 12s infinite both;
+  animation-delay: var(--d, 0s);
+}
+.ui-move {
+  animation: ui-move 9s ease-in-out infinite both;
+}
+[data-paused] :is(.ui-float, .ui-type, .ui-caret, .ui-draw, .ui-grow, .ui-rise, .ui-check, .ui-pulse, .ui-cycle, .ui-move) {
+  animation-play-state: paused;
+}
+@keyframes ui-float {
+  0%,
+  100% {
+    translate: 0 0;
+  }
+  50% {
+    translate: 0 -8px;
+  }
+}
+@keyframes ui-type {
+  0% {
+    clip-path: inset(0 100% 0 0);
+    animation-timing-function: steps(24, end);
+  }
+  14%,
+  86% {
+    clip-path: inset(0 0 0 0);
+    opacity: 1;
+  }
+  94%,
+  100% {
+    clip-path: inset(0 0 0 0);
+    opacity: 0;
+  }
+}
+@keyframes ui-caret {
+  50% {
+    opacity: 0;
+  }
+}
+@keyframes ui-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+@keyframes ui-grow {
+  from {
+    scale: 0 1;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes ui-rise {
+  from {
+    scale: 1 0;
+  }
+  to {
+    scale: 1 1;
+  }
+}
+@keyframes ui-check {
+  from {
+    opacity: 0;
+    scale: 0.4;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.08;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+  }
+}
+@keyframes ui-pulse {
+  0% {
+    opacity: 0.55;
+    scale: 1;
+  }
+  100% {
+    opacity: 0;
+    scale: 2.6;
+  }
+}
+@keyframes ui-cycle {
+  0% {
+    opacity: 0;
+    translate: 0 10px;
+  }
+  4%,
+  30% {
+    opacity: 1;
+    translate: 0 0;
+  }
+  34%,
+  100% {
+    opacity: 0;
+    translate: 0 -10px;
+  }
+}
+@keyframes ui-move {
+  0%,
+  20% {
+    translate: 0 0;
+  }
+  45%,
+  70% {
+    translate: var(--to, 100%) 0;
+  }
+  90%,
+  100% {
+    translate: var(--to, 100%) 0;
+    opacity: 0;
+  }
+}
+
+/* A little hop when the dachshund guide says something new. */
+.dog-hop {
+  animation: dog-hop 0.6s ease-out;
+}
+@keyframes dog-hop {
+  0%,
+  100% {
+    transform: translateY(0) rotate(0);
+  }
+  35% {
+    transform: translateY(-8px) rotate(-5deg);
+  }
+  70% {
+    transform: translateY(0) rotate(2deg);
+  }
+}
+
+/*
+ * The dachshund's moving parts (Dachshund.astro). The pivots are where the part meets the dog in the
+ * picture: the root of the tail, and the paw that holds the magnifying glass.
+ */
+.dog-tail {
+  transform-origin: 16% 48.7%;
+  animation: dog-wag 2.6s ease-in-out infinite;
+}
+@keyframes dog-wag {
+  /* only upwards from where the render has it: the root stays hidden under the rump */
+  0%,
+  42%,
+  100% {
+    rotate: 0deg;
+  }
+  6%,
+  18%,
+  30% {
+    rotate: 9deg;
+  }
+  12%,
+  24% {
+    rotate: 1deg;
+  }
+  36% {
+    rotate: 3deg;
+  }
+}
+.dog-glass {
+  transform-origin: 79.6% 70.8%;
+  animation: dog-search 3.4s ease-in-out infinite;
+}
+@keyframes dog-search {
+  0%,
+  100% {
+    rotate: -7deg;
+  }
+  50% {
+    rotate: 6deg;
+  }
+}
+/* Happy jumping on all four paws: crouch, push off, float, land, squash. The shadow on the floor
+   shrinks while he is up. */
+.dog-jumping {
+  transform-origin: 50% 100%;
+  animation: dog-jump 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+}
+@keyframes dog-jump {
+  0% {
+    translate: 0 0;
+    scale: 1.04 0.95;
+  }
+  12% {
+    translate: 0 0;
+    scale: 0.97 1.04;
+  }
+  40% {
+    translate: 0 -15%;
+    scale: 1 1;
+    rotate: -3deg;
+  }
+  64% {
+    translate: 0 0;
+    scale: 0.98 1.02;
+    rotate: 0deg;
+  }
+  72% {
+    scale: 1.05 0.94;
+  }
+  84%,
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+.dog-floor {
+  animation: dog-floor 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+}
+@keyframes dog-floor {
+  0%,
+  12%,
+  64%,
+  100% {
+    scale: 1;
+    opacity: 1;
+  }
+  40% {
+    scale: 0.72;
+    opacity: 0.5;
+  }
+}
+/* One happy bounce (the problem picker plays it each time a problem gets solved). */
+.dog-cheer {
+  transform-origin: 50% 100%;
+  animation: dog-cheer 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
+}
+@keyframes dog-cheer {
+  0% {
+    translate: 0 0;
+    scale: 1.04 0.95;
+  }
+  40% {
+    translate: 0 -10%;
+    scale: 0.98 1.03;
+    rotate: -3deg;
+  }
+  75% {
+    translate: 0 0;
+    scale: 1.03 0.97;
+    rotate: 0deg;
+  }
+  100% {
+    translate: 0 0;
+    scale: 1 1;
+  }
+}
+/* Thought marks that pop up above him, one after another. */
+.dog-pop {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: dog-pop 3.4s ease-in-out infinite both;
+  animation-delay: var(--d, 0s);
+}
+@keyframes dog-pop {
+  0%,
+  100% {
+    opacity: 0;
+    scale: 0.6;
+    translate: 0 6px;
+  }
+  12%,
+  70% {
+    opacity: 1;
+    scale: 1;
+    translate: 0 0;
+  }
+  84% {
+    opacity: 0;
+    translate: 0 -6px;
+  }
+}
+[data-paused] :is(.dog-tail, .dog-glass, .dog-jumping, .dog-floor, .dog-pop) {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ui-float,
+  .ui-type,
+  .ui-caret,
+  .ui-draw,
+  .ui-grow,
+  .ui-rise,
+  .ui-check,
+  .ui-pulse,
+  .ui-cycle,
+  .ui-move,
+  .dog-hop,
+  .dog-tail,
+  .dog-glass,
+  .dog-jumping,
+  .dog-floor,
+  .dog-cheer {
+    animation: none !important;
+  }
+  /* thought marks: show the first one, still */
+  .dog-pop {
+    animation: none !important;
+    opacity: 0;
+  }
+  .dog-pop:first-child {
+    opacity: 1;
+  }
+  .ui-pulse {
+    opacity: 0;
+  }
+  /* Of the cycling lines, keep the first one on screen. */
+  .ui-cycle:not(:first-child) {
+    opacity: 0;
+  }
+}
+
+/*
+ * Device frames for Julija's screens (work/Device.astro, work/BeforeAfter.astro): a phone with a camera
+ * island, and a laptop. Sizes are in container units, so a frame looks the same at any width.
+ */
+.phone-frame,
+.laptop-frame {
+  /* positioned, so what sits inside (the island, screen-reader text) stays inside, also in a scrolling row */
+  position: relative;
+  container-type: inline-size;
+}
+.phone-body {
+  display: block;
+  position: relative;
+  padding: 3.4cqw;
+  border-radius: 16cqw;
+  background: linear-gradient(155deg, #3d3542 0%, #16121a 35%, #0b090d 100%);
+  box-shadow:
+    inset 0 0 0 0.5cqw oklch(100% 0 0 / 0.12),
+    inset 0 0 0 1.1cqw oklch(0% 0 0 / 0.35),
+    0 2cqw 4cqw -2cqw oklch(20% 0.04 350 / 0.35),
+    0 10cqw 18cqw -9cqw oklch(25% 0.06 350 / 0.45);
+}
+.phone-screen {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  border-radius: 12.8cqw;
+  background: #fff;
+  isolation: isolate;
+}
+.phone-island {
+  position: absolute;
+  z-index: 2;
+  top: 2.6cqw;
+  left: 50%;
+  width: 25cqw;
+  height: 7cqw;
+  translate: -50% 0;
+  border-radius: 999px;
+  background: #050405;
+  pointer-events: none;
+}
+/* a long page scrolls inside the phone */
+.phone-scroll {
+  display: block;
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+}
+.phone-scroll::-webkit-scrollbar {
+  display: none;
+}
+.phone-scroll:focus-visible {
+  outline: none;
+}
+.phone-frame:has(.phone-scroll:focus-visible) .phone-body {
+  outline: 3px solid var(--ring);
+  outline-offset: 3px;
+}
+.laptop-lid {
+  display: block;
+  position: relative;
+  margin-inline: 6.5cqw;
+  padding: 1.6cqw 1.6cqw 2.2cqw;
+  border-radius: 2.6cqw 2.6cqw 0.6cqw 0.6cqw;
+  background: linear-gradient(#2a252e, #0e0c10);
+  box-shadow: inset 0 0 0 0.22cqw oklch(100% 0 0 / 0.14);
+}
+.laptop-screen {
+  display: block;
+  overflow: hidden;
+  border-radius: 0.5cqw;
+  background: #000;
+}
+.laptop-base {
+  display: block;
+  position: relative;
+  height: 2.4cqw;
+  border-radius: 0 0 3cqw 3cqw / 0 0 2.4cqw 2.4cqw;
+  background: linear-gradient(#f1eff3, #c6c3cb 55%, #8e8a95);
+  box-shadow: 0 2.2cqw 3.2cqw -1.6cqw oklch(20% 0.04 350 / 0.45);
+}
+.laptop-base::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 50%;
+  width: 15cqw;
+  height: 0.8cqw;
+  translate: -50% 0;
+  border-radius: 0 0 1cqw 1cqw;
+  background: #a29fa8;
+}
+
+/*
+ * Opening a case study and closing it again: the project's stage of screens grows from its card in the
+ * gallery into the top of its page, and back (cross-document view transitions, where the browser has
+ * them; elsewhere the page simply changes).
+ */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition {
+    navigation: auto;
+  }
+  ::view-transition-group(*) {
+    animation-duration: 0.5s;
+    animation-timing-function: cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0.3s;
+  }
+}
+
+/*
+ * The blog. A post's text (.post-body, written in Markdown): comfortable reading size and measure,
+ * headings in the display face, wine links, butter quotes, round pictures, tidy tables and code.
+ */
+.post-body {
+  font-size: 1.125rem;
+  line-height: 1.6;
+  color: oklch(30% 0.02 350);
+  overflow-wrap: break-word;
+}
+.post-body > * + * {
+  margin-top: 0.9em;
+}
+.post-body > :first-child {
+  margin-top: 0;
+}
+.post-body :is(h2, h3, h4) {
+  position: relative;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  text-wrap: balance;
+  scroll-margin-top: 1.5rem;
+}
+.post-body h2 {
+  margin-top: 1.6em;
+  font-size: clamp(1.625rem, 1.4rem + 0.9vw, 2.125rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+.post-body h3 {
+  margin-top: 1.3em;
+  font-size: 1.375rem;
+  font-weight: 650;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.post-body h4 {
+  margin-top: 1.2em;
+  font-size: 1.125rem;
+  font-weight: 650;
+}
+.post-body :is(h2, h3, h4) + * {
+  margin-top: 0.45em;
+}
+.post-body a:not(.heading-anchor) {
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  text-decoration-color: oklch(42% 0.14 8 / 0.35);
+  transition: text-decoration-color 0.2s;
+}
+.post-body a:not(.heading-anchor):hover {
+  text-decoration-color: var(--primary);
+}
+/* A citation ("[3, 4]") links to its entry in the post's References (src/lib/rehype-citations.mjs). */
+.post-body a.cite {
+  text-decoration: none;
+}
+.post-body a.cite:hover {
+  text-decoration: underline;
+}
+.post-body li[id^="ref-"] {
+  scroll-margin-top: 2rem;
+  border-radius: 0.5rem;
+  transition: background-color 0.3s;
+}
+.post-body li[id^="ref-"]:target {
+  background: var(--secondary-soft);
+  box-shadow: 0 0 0 0.3em var(--secondary-soft);
+}
+.post-body strong {
+  color: var(--foreground);
+  font-weight: 700;
+}
+.post-body :is(ul, ol) {
+  padding-left: 1.35em;
+}
+.post-body ul {
+  list-style: disc;
+}
+.post-body ol {
+  list-style: decimal;
+}
+.post-body li + li,
+.post-body li > :is(ul, ol) {
+  margin-top: 0.3em;
+}
+.post-body li {
+  padding-left: 0.3em;
+}
+.post-body li::marker {
+  color: var(--primary);
+  font-weight: 700;
+}
+.post-body blockquote {
+  border-left: 4px solid var(--secondary);
+  border-radius: 0 1.25rem 1.25rem 0;
+  background: var(--secondary-soft);
+  padding: 1em 1.4em;
+  color: var(--foreground);
+  font-family: var(--font-display);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.45;
+  text-wrap: pretty;
+}
+.post-body blockquote > * + * {
+  margin-top: 0.6em;
+}
+.post-body img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin-inline: auto;
+  border: 1px solid var(--line);
+  border-radius: 1.5rem;
+  box-shadow: var(--shadow-soft);
+}
+/* a picture on a line of its own gets room around it */
+.post-body p:has(> img:only-child) {
+  margin-block: 1.5em;
+}
+.post-body hr {
+  height: 1px;
+  margin-block: 2em;
+  border: 0;
+  background: var(--line);
+}
+.post-body :is(code, kbd) {
+  font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  font-size: 0.85em;
+}
+.post-body :not(pre) > code {
+  border-radius: 0.4em;
+  background: var(--muted);
+  padding: 0.12em 0.4em;
+  overflow-wrap: anywhere;
+}
+.post-body kbd {
+  border: 1px solid var(--line);
+  border-bottom-width: 2px;
+  border-radius: 0.4em;
+  background: var(--card);
+  padding: 0.05em 0.45em;
+}
+.post-body pre {
+  overflow-x: auto;
+  border-radius: 1.25rem;
+  padding: 1.1em 1.3em;
+  font-size: 0.9375rem;
+  line-height: 1.6;
+}
+.post-body pre:not([style]) {
+  background: var(--dark);
+  color: var(--primary-foreground);
+}
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.post-body :is(th, td) {
+  padding: 0.7em 0.9em 0.7em 0;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.post-body th {
+  border-bottom-width: 2px;
+  color: var(--muted-foreground);
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+.post-body mark {
+  background: var(--secondary);
+  color: inherit;
+  padding-inline: 0.1em;
+}
+/* the "#" beside a heading: a link to that part of the post (mouse only, on hover) */
+.heading-anchor {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  padding-right: 0.3em;
+  color: var(--primary);
+  font-weight: 600;
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.post-body :is(h2, h3):hover .heading-anchor {
+  opacity: 0.7;
+}
+.heading-anchor:hover {
+  opacity: 1 !important;
+}
+@media (hover: none) {
+  .heading-anchor {
+    display: none;
+  }
+}
+
+/*
+ * Disqus matches its look to the page: its text colour, its links' colour and the background behind it.
+ * It can only read colours written as hex or rgb(), and stops with an error on any other kind (such as
+ * the oklch() of the tokens above), so these three are the tokens' values in hex: ink, wine, warm white.
+ */
+#disqus_thread {
+  background-color: #fcfaf6;
+  color: #22171c;
+}
+#disqus_thread a {
+  color: #871f3e;
+}
+
+/* Search matches on the blog page. */
+[data-blog] mark {
+  border-radius: 0.2em;
+  background: var(--secondary);
+  color: inherit;
+  padding-inline: 0.08em;
+}
+
+/* A word on hover or keyboard focus under a round icon button (the share buttons). */
+[data-tip] {
+  position: relative;
+}
+[data-tip]::after {
+  content: attr(data-tip);
+  position: absolute;
+  z-index: 20;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  translate: -50% 0.25rem;
+  border-radius: 0.5rem;
+  background: var(--foreground);
+  padding: 0.25rem 0.55rem;
+  color: var(--primary-foreground);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1.3;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.15s,
+    translate 0.15s;
+}
+[data-tip]:is(:hover, :focus-visible)::after {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (hover: none) {
+  [data-tip]:hover::after {
+    opacity: 0;
+  }
+}
+
+/* A short note at the bottom of the screen (src/scripts/toast.ts). */
+.toast {
+  position: fixed;
+  z-index: 70;
+  bottom: 1.5rem;
+  left: 50%;
+  translate: -50% 1rem;
+  border-radius: 999px;
+  background: var(--foreground);
+  padding: 0.7rem 1.15rem;
+  color: var(--primary-foreground);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  box-shadow: var(--shadow-lift);
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.2s,
+    translate 0.2s;
+}
+.toast[data-show] {
+  opacity: 1;
+  translate: -50% 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .toast {
+    transition: none;
+  }
+}

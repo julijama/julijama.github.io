@@ -1,0 +1,55 @@
+---
+// One picture from a project: shown at the width of its column, and opened large in the lightbox
+// (Lightbox.astro) when clicked. The arrows there step through the pictures of the same project
+// (`group`). Without JavaScript the link simply opens the large picture.
+import type { ImageMetadata } from "astro";
+import { Image, getImage } from "astro:assets";
+import Icon from "../Icon.astro";
+
+interface Props {
+  image: ImageMetadata;
+  alt: string;
+  /** A short caption under the picture, also shown in the lightbox. */
+  caption?: string;
+  /** Pictures in the same group can be stepped through in the lightbox. */
+  group: string;
+  /** How wide the picture is shown, so the browser picks the right file (an <img sizes> value). */
+  sizes: string;
+  /** Classes for the frame around the picture (its background and padding). */
+  frame?: string;
+  class?: string;
+  eager?: boolean;
+}
+
+const { image, alt, caption, group, sizes, frame = "border border-line bg-card p-2", class: className, eager = false } = Astro.props;
+const widths = [480, 800, 1200, 1600].filter((w) => w < image.width);
+if (image.width <= 1600) widths.push(image.width);
+const large = await getImage({ src: image, width: Math.min(image.width, 2000), format: "webp", quality: 82 });
+---
+
+<figure class:list={["group/shot", className]}>
+  <a
+    href={large.src}
+    data-zoom
+    data-group={group}
+    data-caption={caption ?? ""}
+    data-alt={alt}
+    class:list={["relative block overflow-hidden rounded-2xl transition duration-200 hover:shadow-lift", frame]}
+  >
+    <Image
+      src={image}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      quality={80}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      class:list={["block h-auto w-full", frame.includes("bg-dark") ? "rounded-[2rem]" : "rounded-xl"]}
+    />
+    <span aria-hidden="true" class="absolute right-3 bottom-3 grid size-9 place-items-center rounded-full bg-card/95 text-primary opacity-0 shadow-soft transition group-hover/shot:opacity-100 group-focus-within/shot:opacity-100">
+      <Icon name="expand" class="size-4" stroke={2.2} />
+    </span>
+    <span class="sr-only"> (opens larger)</span>
+  </a>
+  {caption && <figcaption class="mt-3 text-[0.9375rem] leading-snug text-muted-foreground">{caption}</figcaption>}
+</figure>

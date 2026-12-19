@@ -1,0 +1,426 @@
+---
+// One case study on a page of its own, opened from the Work gallery. The bar at the top stays in view:
+// Close (or Escape, or the browser's back button) returns to the gallery, the chapters jump within the
+// story, and the arrows go to the project before or after. The story: where it started, what I did,
+// how it turned out (every screen, in a tour), what I learned, then the next project.
+import { getImage } from "astro:assets";
+import type { ImageMetadata } from "astro";
+import Base from "../../layouts/Base.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import Icon, { type IconName } from "../../components/Icon.astro";
+import Showcase from "../../components/work/Showcase.astro";
+import ScreenTour from "../../components/work/ScreenTour.astro";
+import Device from "../../components/work/Device.astro";
+import Shot from "../../components/work/Shot.astro";
+import BeforeAfter from "../../components/work/BeforeAfter.astro";
+import Lightbox from "../../components/work/Lightbox.astro";
+import { projects, neighbours, pic, type Pic } from "../../data/work";
+import { CARD, pageTitle } from "../../site";
+
+export function getStaticPaths() {
+  return projects.map((p) => ({ params: { id: p.id } }));
+}
+
+const p = projects.find((x) => x.id === Astro.params.id)!;
+const { index, prev, next } = neighbours(p.id);
+const nn = (n: number) => String(n).padStart(2, "0");
+const total = projects.length;
+
+const chapters: { id: string; label: string; icon: IconName }[] = [
+  { id: "start", label: "Where it started", icon: "flag" },
+  { id: "process", label: "What I did", icon: "pen" },
+  { id: "result", label: "How it turned out", icon: "sparkle" },
+  ...(p.learned ? [{ id: "learned", label: "What I learned", icon: "bulb" as IconName }] : []),
+];
+
+// src and srcset for the before/after sliders (eloop)
+const sized = async (image: ImageMetadata, widths: number[]) => {
+  const files = await Promise.all(widths.filter((w) => w <= image.width).map((w) => getImage({ src: image, width: w, format: "webp", quality: 80 })));
+  return { src: files[0]!.src, srcset: files.map((f) => `${f.src} ${f.attributes.width}w`).join(", ") };
+};
+const sliders =
+  p.id === "eloop"
+    ? {
+        bookingBefore: await sized(pic("eloop/before-booking"), [390, 780]),
+        bookingAfter: await sized(pic("eloop/after-booking"), [390, 780]),
+        listBefore: await sized(pic("eloop/before-list"), [587]),
+        listAfter: await sized(pic("eloop/after-list"), [420, 840, 1260]),
+      }
+    : undefined;
+
+const picGrid = (pics: Pic[]) => (pics.length === 1 && !pics[0]?.wide ? "grid gap-8" : "grid gap-8 sm:grid-cols-2");
+const picSizes = (pic: Pic, pics: Pic[]) => (pic.wide || pics.length === 1 ? "(min-width: 1152px) 1056px, 92vw" : "(min-width: 1152px) 512px, (min-width: 640px) 46vw, 92vw");
+const chapterHead = "flex items-center gap-4";
+---
+
+<Base title={pageTitle(`${p.name} case study`)} description={`${p.title}. ${p.summary}`}>
+  {/* ── The bar: close, chapters, next ───────────────────────────────── */}
+  <div class="sticky top-0 z-40 border-y border-line/70 bg-background/90 backdrop-blur-md" data-case-bar>
+    <div class="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:px-6">
+      <a
+        href={`/work/#${p.id}`}
+        data-close
+        class="inline-flex shrink-0 items-center gap-2 rounded-full border border-line bg-card py-2 pr-4 pl-3 text-sm font-semibold shadow-soft transition hover:border-primary/40 hover:bg-primary-soft"
+        aria-label="Close the case study and go back to all projects"
+      >
+        <Icon name="x" class="size-4" stroke={2.6} /> Close
+      </a>
+      <p class="min-w-0 truncate font-display text-[1.0625rem] font-bold">
+        {p.name} <span class="ml-1 font-sans text-sm font-semibold text-muted-foreground tabular-nums">{nn(index + 1)}/{nn(total)}</span>
+      </p>
+      <nav aria-label="Chapters" class="mx-auto hidden items-center gap-1 lg:flex">
+        {
+          chapters.map((c) => (
+            <a
+              href={`#${c.id}`}
+              data-chapter-link={c.id}
+              class="rounded-full px-3.5 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:bg-primary-soft aria-[current=true]:text-primary"
+            >
+              {c.label}
+            </a>
+          ))
+        }
+      </nav>
+      <div class="ml-auto flex shrink-0 items-center gap-1.5 lg:ml-0">
+        <a href={`/work/${prev.id}/`} aria-label={`Previous case study: ${prev.name}`} class="grid size-10 place-items-center rounded-full border border-line bg-card shadow-soft transition hover:bg-primary-soft">
+          <Icon name="chevron-left" class="size-4" stroke={2.6} />
+        </a>
+        <a href={`/work/${next.id}/`} aria-label={`Next case study: ${next.name}`} class="grid size-10 place-items-center rounded-full border border-line bg-card shadow-soft transition hover:bg-primary-soft">
+          <Icon name="chevron-right" class="size-4" stroke={2.6} />
+        </a>
+      </div>
+    </div>
+    <div aria-hidden="true" class="absolute inset-x-0 -bottom-px h-[3px]">
+      <div data-case-progress class="h-full w-full origin-left scale-x-0 bg-primary"></div>
+    </div>
+  </div>
+
+  {/* ── Top: the project at a glance ─────────────────────────────────── */}
+  <section class="mx-auto max-w-6xl px-6 pt-10 pb-16 md:pt-14 md:pb-20">
+    <div class="grid items-center gap-10 lg:grid-cols-[1fr_1.1fr] lg:gap-14">
+      <div>
+        <p class="eyebrow">Case study {nn(index + 1)} · {p.kind}</p>
+        <h1 class="mt-5 font-display text-[clamp(2.25rem,1.6rem+2.4vw,3.5rem)] leading-[1.04] font-bold tracking-[-0.025em] text-balance">{p.title}</h1>
+        <p class="lead mt-6">{p.summary}</p>
+      </div>
+      <Showcase project={p} size="hero" eager class="aspect-[16/12] rounded-[2rem] shadow-lift" />
+    </div>
+    <dl class="mt-12 grid gap-x-8 gap-y-6 sm:grid-cols-2 lg:grid-cols-4">
+      {
+        p.facts.map((f) => (
+          <div class="border-t-2 border-primary/15 pt-4">
+            <dt class="text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">{f.label}</dt>
+            <dd class="mt-1.5 leading-snug font-semibold">{f.value}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </section>
+
+  {/* ── 01 Where it started ──────────────────────────────────────────── */}
+  <section id="start" aria-labelledby="start-title" class="scroll-mt-20 bg-card" data-chapter>
+    <div class="mx-auto max-w-6xl px-6 py-20 md:py-24">
+      <div class:list={["grid gap-12", p.start.pics && "lg:grid-cols-[1fr_1fr] lg:gap-16"]}>
+        <div class:list={[p.start.pics ? "lg:sticky lg:top-24 lg:self-start" : "max-w-3xl"]}>
+          <div class={chapterHead}>
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lift"><Icon name="flag" class="size-6" stroke={2} /></span>
+            <div>
+              <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">Chapter 01</p>
+              <h2 id="start-title" class="heading-3 text-[1.75rem] md:text-[2rem]">Where it started</h2>
+            </div>
+          </div>
+          <p class="mt-8 font-display text-[1.375rem] leading-[1.4] font-medium text-pretty text-foreground md:text-[1.625rem]">{p.start.text}</p>
+          {
+            p.start.points && (
+              <>
+                <p class="mt-10 text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">What got in the way</p>
+                <ul class="mt-4 space-y-3">
+                  {p.start.points.map((pt) => (
+                    <li class="flex items-start gap-3 rounded-2xl bg-background px-4 py-3.5 text-[1.0625rem] leading-snug font-medium">
+                      <span aria-hidden="true" class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-primary-soft text-primary">
+                        <Icon name="x" class="size-3.5" stroke={3} />
+                      </span>
+                      {pt}
+                    </li>
+                  ))}
+                </ul>
+              </>
+            )
+          }
+        </div>
+        {
+          p.start.pics && (
+            <div class="grid content-start gap-8 sm:grid-cols-2 lg:grid-cols-1">
+              {p.start.pics.map((pc) =>
+                pc.phone ? (
+                  <figure class="mx-auto w-full max-w-[15rem]">
+                    <Device screen={{ image: pc.image, alt: pc.alt, caption: pc.caption, device: "phone" }} sizes="240px" zoom={p.id} />
+                    {pc.caption && <figcaption class="mt-4 text-[0.9375rem] leading-snug text-muted-foreground">{pc.caption}</figcaption>}
+                  </figure>
+                ) : (
+                  <Shot image={pc.image} alt={pc.alt} caption={pc.caption} group={p.id} sizes="(min-width: 1024px) 520px, 92vw" />
+                ),
+              )}
+            </div>
+          )
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── 02 What I did ────────────────────────────────────────────────── */}
+  <section id="process" aria-labelledby="process-title" class="scroll-mt-20" data-chapter>
+    <div class="mx-auto max-w-6xl px-6 py-20 md:py-24">
+      <div class={chapterHead}>
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lift"><Icon name="pen" class="size-6" stroke={2} /></span>
+        <div>
+          <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">Chapter 02</p>
+          <h2 id="process-title" class="heading-3 text-[1.75rem] md:text-[2rem]">What I did</h2>
+        </div>
+      </div>
+      <p class="copy mt-8 max-w-3xl text-[1.125rem] text-foreground/80">{p.did.text}</p>
+      <ol class="mt-10 flex flex-wrap items-center gap-x-2 gap-y-3" aria-label="Methods, in order">
+        {
+          p.did.methods.map((m, i) => (
+            <li class="flex items-center gap-2">
+              <span class="inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-1.5 pr-4 pl-1.5 text-[0.9375rem] font-semibold shadow-soft">
+                <span class="grid size-7 place-items-center rounded-full bg-secondary text-xs font-bold text-secondary-foreground">{i + 1}</span>
+                {m}
+              </span>
+              {i < p.did.methods.length - 1 && <Icon name="arrow-right" class="hidden size-4 text-primary/50 sm:block" stroke={2.4} />}
+            </li>
+          ))
+        }
+      </ol>
+      {/* the process board: two columns that flow like a pinboard; a wide picture spans both */}
+      <div class:list={["mt-14 gap-8", p.did.pics.length > 1 && "sm:columns-2"]}>
+        {
+          p.did.pics.map((pc) => (
+            <Shot
+              image={pc.image}
+              alt={pc.alt}
+              caption={pc.caption}
+              group={p.id}
+              sizes={picSizes(pc, p.did.pics)}
+              class:list={["mb-10 break-inside-avoid", pc.wide && "[column-span:all]"]}
+            />
+          ))
+        }
+      </div>
+    </div>
+  </section>
+
+  {/* ── 03 How it turned out ─────────────────────────────────────────── */}
+  <section id="result" aria-labelledby="result-title" class="scroll-mt-20 bg-card" data-chapter>
+    <div class="mx-auto max-w-6xl px-6 pt-20 md:pt-24">
+      <div class={chapterHead}>
+        <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground shadow-lift"><Icon name="sparkle" class="size-6" stroke={2} /></span>
+        <div>
+          <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">Chapter 03</p>
+          <h2 id="result-title" class="heading-3 text-[1.75rem] md:text-[2rem]">How it turned out</h2>
+        </div>
+      </div>
+      <p class="mt-8 max-w-3xl font-display text-[1.375rem] leading-[1.4] font-medium text-pretty md:text-[1.5rem]">{p.result.text}</p>
+    </div>
+    <div class="mt-12">
+      <ScreenTour project={p} />
+    </div>
+    <div class="mx-auto max-w-6xl px-6 pt-16 pb-20 md:pb-24">
+      {
+        sliders && (
+          <div class="mb-20">
+            <h3 class="heading-3 text-2xl">Before and after</h3>
+            <p class="copy mt-2 max-w-2xl">Drag the handles (or use the arrow keys) to see each screen before and after the redesign.</p>
+            <div class="mt-10 grid items-end gap-12 sm:grid-cols-[0.75fr_1fr]">
+              <BeforeAfter
+                before={{ ...sliders.bookingBefore, alt: "Before: the booking screen, with a bright turquoise map and white text on turquoise buttons." }}
+                after={{ ...sliders.bookingAfter, alt: "After: Julija's redesign, with a calmer map, the logo as a shortcut to tokens, a close button, and a booking card that shows the payment card and walking time." }}
+                width={780}
+                height={1688}
+                caption="Booking a car: drag to compare"
+              />
+              <BeforeAfter
+                before={{ ...sliders.listBefore, alt: "Before: the map with a dark overlay, and the list of cars with a dark header." }}
+                after={{ ...sliders.listAfter, alt: "After: the list of cars with Filter and Help on top, and the map with the list below it." }}
+                width={1656}
+                height={1704}
+                frame="plain"
+                caption="The map and the car list: drag to compare"
+              />
+            </div>
+          </div>
+        )
+      }
+      <h3 class="heading-3 text-2xl">What changed</h3>
+      <ol class:list={["mt-8 grid gap-5 sm:grid-cols-2", p.result.changes.length % 3 === 0 ? "lg:grid-cols-3" : "lg:grid-cols-4"]}>
+        {
+          p.result.changes.map((c, i) => (
+            <li class={`${CARD} relative overflow-hidden bg-background p-6`}>
+              {/* a big, faint number: decoration, drawn by CSS (the list already numbers the cards) */}
+              <span aria-hidden="true" data-n={nn(i + 1)} class="block font-display text-[2.75rem] leading-none font-extrabold text-primary/15 before:content-[attr(data-n)]"></span>
+              <span class="mt-3 flex items-start gap-2.5">
+                <span aria-hidden="true" class="mt-1 grid size-5 shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                  <Icon name="check" class="size-3" stroke={3.2} />
+                </span>
+                <span>
+                  <span class="block font-display text-lg leading-snug font-semibold">{c.title}</span>
+                  <span class="mt-1 block text-[0.9375rem] leading-snug text-muted-foreground">{c.text}</span>
+                </span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+      {
+        p.result.pics && p.result.pics.length > 0 && (
+          <div class:list={[picGrid(p.result.pics), "mt-14"]}>
+            {p.result.pics.map((pc) => (
+              <Shot image={pc.image} alt={pc.alt} caption={pc.caption} group={p.id} sizes={picSizes(pc, p.result.pics!)} class:list={[pc.wide && "sm:col-span-2"]} />
+            ))}
+          </div>
+        )
+      }
+    </div>
+  </section>
+
+  {/* ── 04 What I learned ────────────────────────────────────────────── */}
+  {
+    p.learned && (
+      <section id="learned" aria-labelledby="learned-title" class="scroll-mt-20" data-chapter>
+        <div class="mx-auto max-w-6xl px-6 py-20 md:py-24">
+          <div class={chapterHead}>
+            <span class="grid size-12 shrink-0 place-items-center rounded-2xl bg-secondary text-secondary-foreground shadow-lift">
+              <Icon name="bulb" class="size-6" stroke={2} />
+            </span>
+            <div>
+              <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">Chapter 04</p>
+              <h2 id="learned-title" class="heading-3 text-[1.75rem] md:text-[2rem]">What I learned</h2>
+            </div>
+          </div>
+          <blockquote class="relative mt-10 max-w-4xl rounded-[2rem] bg-primary-soft px-7 py-8 md:px-12 md:py-11">
+            <span aria-hidden="true" class="absolute -top-5 left-7 font-display text-[5rem] leading-none font-extrabold text-primary/25 md:left-12">“</span>
+            <p class="font-display text-[1.375rem] leading-[1.4] font-medium text-pretty md:text-[1.75rem]">{p.learned}</p>
+          </blockquote>
+        </div>
+      </section>
+    )
+  }
+
+  {/* ── Next project ─────────────────────────────────────────────────── */}
+  <section aria-labelledby="next-title" class:list={["border-t border-line", !p.learned && "bg-background"]}>
+    <div class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-4">
+        <h2 id="next-title" class="eyebrow">Next case study</h2>
+        <a href="/work/#projects" class="inline-flex items-center gap-2 font-semibold text-primary hover:text-primary-hover">
+          All projects <Icon name="arrow-right" class="size-4" stroke={2.4} />
+        </a>
+      </div>
+      <article class="group/card relative isolate mt-6 grid overflow-hidden rounded-[2rem] border border-line bg-card shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring md:grid-cols-[1.1fr_1fr] motion-reduce:hover:translate-y-0">
+        <Showcase project={next} size="card" class="aspect-[16/10] md:aspect-auto md:min-h-[20rem]" />
+        <div class="flex flex-col justify-center p-7 md:p-10">
+          <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">{next.kind}</p>
+          <p class="mt-2 font-display text-[1.75rem] leading-tight font-bold tracking-[-0.015em] text-balance">
+            <a href={`/work/${next.id}/`} class="after:absolute after:inset-0 after:z-10 focus-visible:outline-none">{next.title}</a>
+          </p>
+          <p class="copy mt-3">{next.teaser}</p>
+          <span aria-hidden="true" class="mt-6 inline-flex items-center gap-3 font-semibold text-primary">
+            Open it
+            <span class="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground transition duration-300 group-hover/card:translate-x-1.5">
+              <Icon name="arrow-right" class="size-4" stroke={2.6} />
+            </span>
+          </span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <CtaBand
+    id="contact"
+    title="Let’s make yours the next case study."
+    text="Got a product that needs a plan and a design, or a website? Tell me where it’s stuck."
+    linkedin
+    dog={{ line: "Curious how she works?", href: "/about/#tour", link: "Take the tour →" }}
+  />
+
+  <Lightbox />
+</Base>
+
+<script>
+  const bar = document.querySelector<HTMLElement>("[data-case-bar]");
+  const close = bar?.querySelector<HTMLAnchorElement>("[data-close]");
+
+  // Close: back to the gallery. Came from it? Then go back, so it opens where it was left.
+  const cameFromGallery = () => {
+    try {
+      const from = new URL(document.referrer);
+      return from.origin === location.origin && from.pathname === "/work/" && history.length > 1;
+    } catch {
+      return false;
+    }
+  };
+  const leave = () => {
+    if (cameFromGallery()) history.back();
+    else if (close) location.href = close.href;
+  };
+  close?.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    if (!cameFromGallery()) return;
+    event.preventDefault();
+    history.back();
+  });
+  // Escape closes the case study too (unless a picture is open large: Escape closes that first).
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || event.defaultPrevented || document.querySelector("dialog[open]")) return;
+    const t = event.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName) && (t as HTMLInputElement).type !== "range")) return;
+    leave();
+  });
+
+  // How far through the story: the line under the bar.
+  const progress = document.querySelector<HTMLElement>("[data-case-progress]");
+  let raf = 0;
+  const update = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    progress?.style.setProperty("scale", `${max > 0 ? Math.min(1, scrollY / max) : 0} 1`);
+  };
+  addEventListener("scroll", () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(update);
+  }, { passive: true });
+  update();
+
+  // The chapter in view is marked in the bar.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("[data-chapter-link]")].map((a) => [a.dataset.chapterLink!, a]));
+  const seen = new Map<string, number>();
+  const observer = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) seen.set(e.target.id, e.isIntersecting ? e.intersectionRatio : 0);
+      let best = "";
+      let most = 0;
+      for (const [id, r] of seen) if (r > most) [best, most] = [id, r];
+      for (const [id, a] of links) {
+        if (id === best) a.setAttribute("aria-current", "true");
+        else a.removeAttribute("aria-current");
+      }
+    },
+    { rootMargin: "-20% 0px -45% 0px", threshold: [0, 0.1, 0.25, 0.5, 0.75, 1] },
+  );
+  for (const s of document.querySelectorAll<HTMLElement>("[data-chapter]")) observer.observe(s);
+
+  // A page that scrolls inside its phone shows it once, gently, when it comes into view.
+  const calm = matchMedia("(prefers-reduced-motion: reduce)");
+  const peek = new IntersectionObserver(
+    (entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        peek.unobserve(e.target);
+        if (calm.matches) continue;
+        const el = e.target as HTMLElement;
+        setTimeout(() => el.scrollTo({ top: Math.min(220, el.scrollHeight / 6), behavior: "smooth" }), 400);
+        setTimeout(() => el.scrollTop > 0 && el.scrollTo({ top: 0, behavior: "smooth" }), 1700);
+      }
+    },
+    { threshold: 0.7 },
+  );
+  for (const s of document.querySelectorAll<HTMLElement>("[data-phone-scroll]")) peek.observe(s);
+</script>

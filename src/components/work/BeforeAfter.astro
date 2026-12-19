@@ -1,0 +1,75 @@
+---
+// Drag (or use the arrow keys) to compare a screen before and after Julija's redesign.
+// Without JavaScript it shows half of each. `frame` is a phone for one screen, or a plain card for
+// a wider picture (two screens side by side).
+interface Props {
+  before: { src: string; srcset: string; alt: string };
+  after: { src: string; srcset: string; alt: string };
+  width: number;
+  height: number;
+  frame?: "phone" | "plain";
+  /** Optional caption, in place of the usual "Drag to compare" line. */
+  caption?: string;
+  class?: string;
+}
+
+const { before, after, width, height, frame = "phone", caption = "Drag the handle to compare before and after", class: className } = Astro.props;
+const phone = frame === "phone";
+const sizes = phone ? "290px" : "(min-width: 640px) 420px, 88vw";
+---
+
+<figure class:list={["mx-auto w-full", phone ? "max-w-[18rem]" : "max-w-[27rem]", className]} data-compare>
+  <div class:list={[phone ? "phone-frame" : "rounded-3xl border border-line bg-card p-2 shadow-soft"]}>
+    <div class:list={[phone && "phone-body"]}>
+    <div class:list={["compare relative overflow-hidden bg-card select-none", phone ? "phone-screen" : "rounded-2xl"]} style="--pos: 50%">
+      <img src={after.src} srcset={after.srcset} sizes={sizes} width={width} height={height} alt={after.alt} loading="lazy" decoding="async" class="block h-auto w-full" draggable="false" />
+      <div class="absolute inset-0" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
+        <img src={before.src} srcset={before.srcset} sizes={sizes} width={width} height={height} alt={before.alt} loading="lazy" decoding="async" class="block h-full w-full object-cover object-top" draggable="false" />
+      </div>
+      <span class:list={["pointer-events-none absolute z-[3] rounded-full bg-dark/80 px-2.5 py-1 text-xs font-bold text-primary-foreground", phone ? "top-[13cqw] left-[6cqw]" : "top-3 left-3"]}>Before</span>
+      <span class:list={["pointer-events-none absolute z-[3] rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground", phone ? "top-[13cqw] right-[6cqw]" : "top-3 right-3"]}>After</span>
+      {phone && <span class="phone-island" aria-hidden="true" />}
+      <div class="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-card shadow-[0_0_0_1px_oklch(22%_0.02_350/0.15)]" style="left: var(--pos)">
+        <span class="compare-handle absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-card text-primary shadow-lift">
+          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
+        </span>
+      </div>
+      <input
+        type="range"
+        min="0"
+        max="100"
+        value="50"
+        aria-label="Compare before and after: slide right to see more of the old screen"
+        aria-valuetext="Half before, half after"
+        class="compare-range absolute inset-0 z-[4] h-full w-full cursor-ew-resize opacity-0"
+      />
+    </div>
+    </div>
+  </div>
+  <figcaption class="mt-4 text-center text-sm font-medium text-muted-foreground">{caption}</figcaption>
+</figure>
+
+<script>
+  for (const figure of document.querySelectorAll<HTMLElement>("[data-compare]")) {
+    const box = figure.querySelector<HTMLElement>(".compare");
+    const range = figure.querySelector<HTMLInputElement>(".compare-range");
+    if (!box || !range) continue;
+    const update = () => {
+      const v = Number(range.value);
+      box.style.setProperty("--pos", `${v}%`);
+      range.setAttribute("aria-valuetext", v <= 5 ? "Only after" : v >= 95 ? "Only before" : `${v}% before, ${100 - v}% after`);
+    };
+    range.addEventListener("input", update);
+    update();
+  }
+</script>
+
+<style>
+  .compare-range:focus-visible + * {
+    outline: none;
+  }
+  .compare:has(.compare-range:focus-visible) {
+    outline: 3px solid var(--ring);
+    outline-offset: 3px;
+  }
+</style>

@@ -1,0 +1,54 @@
+---
+// The dark wine "let's talk" band at the bottom of every page. The dachshund stands on its
+// top edge and says a line that connects this page to the next one.
+import DogNote from "./DogNote.astro";
+import { SITE, BUTTON } from "../site";
+
+interface Props {
+  title: string;
+  /** One supporting sentence under the title. */
+  text?: string;
+  /** What the dachshund says on top of the band, with an optional link. */
+  dog?: { line: string; href?: string; link?: string };
+  /** Add a LinkedIn button next to the email button. */
+  linkedin?: boolean;
+  /** The button to her CV (on by default, so every page's band has it). */
+  cv?: boolean;
+  /** A small closing note under the buttons. */
+  note?: string;
+  id?: string;
+}
+
+const { title, text, dog, linkedin = false, cv = true, note, id } = Astro.props;
+const OUTLINE =
+  "inline-flex items-center justify-center gap-2 rounded-full border border-primary-foreground/25 px-6 py-3 font-semibold transition duration-200 hover:-translate-y-0.5 hover:bg-primary-foreground/10";
+---
+
+<section id={id} aria-labelledby={id ? `${id}-title` : undefined} class:list={["mx-auto max-w-6xl scroll-mt-6 px-4 pb-16 sm:px-6", dog ? "pt-36 sm:pt-40" : "pt-16"]}>
+  <div class="relative isolate rounded-[2rem] bg-dark px-6 py-12 text-center text-primary-foreground shadow-lift sm:px-12 md:py-16">
+    <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-hidden rounded-[2rem]">
+      <div class="absolute -top-24 -right-16 size-80 rounded-full bg-primary opacity-60 blur-3xl"></div>
+    </div>
+    {dog && <DogNote {...dog} class="absolute bottom-[calc(100%-6px)] left-4 sm:left-10" />}
+    <h2 id={id ? `${id}-title` : undefined} class="heading-2 mx-auto max-w-3xl">{title}</h2>
+    {text && <p class="lead mx-auto mt-4 max-w-2xl text-primary-foreground/80">{text}</p>}
+    <div class="mt-8 flex flex-wrap justify-center gap-3">
+      <a href={`mailto:${SITE.email}`} class={BUTTON.secondary}>Email me <span aria-hidden="true">→</span></a>
+      {
+        cv && (
+          <a href="/cv/" class={OUTLINE}>
+            My CV
+          </a>
+        )
+      }
+      {
+        linkedin && (
+          <a href={SITE.linkedin} target="_blank" rel="noreferrer" class={OUTLINE}>
+            LinkedIn ↗
+          </a>
+        )
+      }
+    </div>
+    {note && <p class="mx-auto mt-7 max-w-xl text-sm text-primary-foreground/70">{note}</p>}
+  </div>
+</section>

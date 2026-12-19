@@ -1,0 +1,24 @@
+---
+import Base from "../../layouts/Base.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import BlogIndex from "../../components/blog/BlogIndex.astro";
+import { getPosts, getTopics } from "../../lib/blog";
+import { pageTitle } from "../../site";
+
+const posts = await getPosts();
+---
+
+<Base
+  title={pageTitle("Blog")}
+  description="Julija Martinkutė's blog: notes on product management, product design and getting products and websites live. Search every post or browse by topic."
+  feed
+  noindex={posts.length === 0}
+>
+  <BlogIndex posts={posts} topics={getTopics(posts)} />
+  <CtaBand
+    title="Want this kind of thinking on your team?"
+    text="I find out what’s worth building, design it so people get it on the first try, and see it through to launch."
+    linkedin
+    dog={{ line: "Want to see it in practice?", href: "/work/", link: "See the case studies →" }}
+  />
+</Base>

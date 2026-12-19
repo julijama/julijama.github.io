@@ -1,0 +1,151 @@
+# The blog editor at /admin/ (Sveltia CMS, https://sveltiacms.app). It writes each post into
+# src/content/blog/<post>/index.md, with its pictures beside it, in the site's GitHub repository.
+# Every save is a commit there, and the deploy workflow then rebuilds the live site by itself.
+#
+# Signing in on the live site: "Sign In Using Access Token", with a GitHub fine-grained personal access
+# token for the repository below (Repository permissions → Contents: Read and write). ("Sign In with
+# GitHub" needs an OAuth helper as well; see https://sveltiacms.app/docs/backends/github.)
+# On your own computer: run `npm run dev`, open http://localhost:4321/admin/index.html in Chrome or Edge
+# and choose "Work with Local Repository" (the project folder has to be a Git repository).
+# The fields below must match the schema in src/content.config.ts.
+
+backend:
+  name: github
+  repo: julijama/julijama.github.io # the repository the site is built from
+  branch: main
+
+site_url: https://julijamartinkute.com
+
+# Pictures added outside a post (the editor's media library); a post's own pictures go in its folder.
+media_folder: public/images/blog
+public_folder: /images/blog
+
+# New posts get web addresses without accents: "Ką išmokau" → /blog/ka-ismokau/
+slug:
+  encoding: ascii
+  clean_accents: true
+
+output:
+  omit_empty_optional_fields: true
+
+collections:
+  - name: blog
+    label: Blog posts
+    label_singular: Blog post
+    description: Each post goes live at julijamartinkute.com/blog/<its address>/. Drafts never go on the live site.
+    folder: src/content/blog
+    path: "{{slug}}/index"
+    media_folder: ""
+    public_folder: ""
+    extension: md
+    format: frontmatter
+    create: true
+    slug: "{{slug}}"
+    preview_path: "blog/{{slug}}/"
+    sortable_fields:
+      - field: date
+        label: Date
+        default_sort: desc
+      - title
+    fields:
+      - label: Title
+        name: title
+        widget: string
+      - label: Summary
+        name: description
+        widget: text
+        hint: One or two sentences. Shown on the blog page, in search results and on the preview card when the post is shared.
+      - label: Date
+        name: date
+        widget: datetime
+        type: date
+        hint: The day it's published. The newest post is shown first.
+      - label: Updated
+        name: updated
+        widget: datetime
+        type: date
+        required: false
+        hint: Only if you changed the post in a way readers should know about.
+      - label: Topics
+        name: tags
+        widget: list
+        required: false
+        hint: One to three short topics, like "Product management". Reuse the ones you already have.
+      - label: Cover picture
+        name: cover
+        widget: image
+        required: false
+        hint: Optional. Shown at the top of the post, on its card and on its preview card. A wide picture works best (16:9); when it's trimmed to fit, the middle stays.
+      - label: Cover description
+        name: coverAlt
+        widget: string
+        required: false
+        hint: What the cover picture shows, in a sentence, for people who can't see it. Needed when there's a cover.
+      - label: Draft
+        name: draft
+        widget: boolean
+        default: true
+        hint: A draft never goes on the live site. Turn this off to publish the post.
+      - label: Post
+        name: body
+        widget: markdown
+
+  # Julija's CV (src/content/cv.md): the page julijamartinkute.com/cv/ and its PDF are made from it.
+  # Saving it puts both live, like a post. How it's laid out: docs/cv.md.
+  - name: cv
+    label: CV
+    description: Your CV at julijamartinkute.com/cv/, and its PDF. Everything in it is public.
+    files:
+      - name: cv
+        label: CV
+        file: src/content/cv.md
+        format: frontmatter
+        fields:
+          - label: Name
+            name: name
+            widget: string
+          - label: Headline
+            name: headline
+            widget: string
+            hint: The line under your name, such as the role you're applying for.
+          - label: Focus
+            name: focus
+            widget: string
+            required: false
+            hint: A line of keywords under the headline, separated by " · ".
+          - label: City
+            name: location
+            widget: string
+            required: false
+          - label: Email
+            name: email
+            widget: string
+            required: false
+          - label: Phone
+            name: phone
+            widget: string
+            required: false
+            hint: Anyone can read it on the website. Leave it empty unless you want that.
+          - label: Website
+            name: website
+            widget: string
+            required: false
+          - label: LinkedIn
+            name: linkedin
+            widget: string
+            required: false
+          - label: Show my portrait
+            name: portrait
+            widget: boolean
+            default: true
+          - label: Side column
+            name: side
+            widget: list
+            hint: The sections (the "##" headings of the CV) that go in the narrow column on the right. All the others fill the main column.
+          - label: CV
+            name: body
+            widget: markdown
+            hint: >-
+              "##" starts a section (Experience). "###" starts a job, degree or certificate; the line right under it
+              says who, where and when, split by " · " (backbone.one · Vienna, Austria · Jun 2024 – Present). Then a
+              sentence about the company, and the bullet points. In the side column, bullets show as tags.

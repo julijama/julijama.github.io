@@ -1,0 +1,377 @@
+---
+// One blog post (/blog/<post>/). From the top: back to all posts, its topics, title and summary, who
+// wrote it and when, the share buttons, the cover picture, then the post with a table of contents
+// beside it (when it has three headings or more), sharing again, who Julija is, the comments, and
+// three more posts to read. A line along the top of the window shows how far through it you are.
+import { Image } from "astro:assets";
+import { render } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import Icon from "../../components/Icon.astro";
+import Avatar from "../../components/about/Avatar.astro";
+import PostCard from "../../components/blog/PostCard.astro";
+import ShareButtons from "../../components/blog/ShareButtons.astro";
+import Comments from "../../components/blog/Comments.astro";
+import { formatDate, getPosts, isoDate, postUrl, readingMinutes, relatedPosts, topicUrl, type Post } from "../../lib/blog";
+import { BADGE, SITE, TAG, pageTitle } from "../../site";
+
+export async function getStaticPaths() {
+  const posts = await getPosts();
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props as { post: Post };
+const posts = await getPosts();
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags, cover, coverAlt, draft } = post.data;
+
+const url = new URL(postUrl(post), Astro.site).href;
+const og = `${postUrl(post)}og.png`;
+const minutes = readingMinutes(post);
+const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const showToc = toc.length >= 3;
+// more to read: posts on the same topics first, then the newest
+const more = [...new Set([...relatedPosts(post, posts, 3), ...posts.filter((p) => p.id !== post.id)])].slice(0, 3);
+
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: title,
+  description,
+  datePublished: date.toISOString(),
+  dateModified: (updated ?? date).toISOString(),
+  author: { "@type": "Person", name: SITE.name, jobTitle: SITE.role, url: new URL("/about/", Astro.site).href },
+  image: new URL(og, Astro.site).href,
+  url,
+  mainEntityOfPage: url,
+  keywords: tags.join(", "),
+  inLanguage: "en",
+  isPartOf: { "@type": "Blog", name: `${SITE.name}’s blog`, url: new URL("/blog/", Astro.site).href },
+};
+const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-card py-2 pr-4 pl-3 text-sm font-semibold shadow-soft transition hover:border-primary/40 hover:bg-primary-soft";
+---
+
+<Base
+  title={pageTitle(title)}
+  description={description}
+  ogType="article"
+  ogImage={og}
+  ogImageAlt={`“${title}”, a post by ${SITE.name}`}
+  article={{ published: date, modified: updated, tags }}
+  jsonLd={jsonLd}
+  feed
+  noindex={draft}
+>
+  {/* how far through the post you are */}
+  <div aria-hidden="true" class="pointer-events-none fixed inset-x-0 top-0 z-50 h-[3px]">
+    <div class="h-full w-full origin-left bg-primary" style="scale: 0 1" data-read-progress></div>
+  </div>
+
+  <article aria-labelledby="post-title">
+    {/* ── The top: title, who and when, share ───────────────────────────── */}
+    <header class="mx-auto max-w-6xl px-6 pt-4 md:pt-8">
+      <div class="max-w-[46rem]">
+        <div class="flex flex-wrap items-center gap-3">
+          <a href="/blog/" class={pill} data-back><Icon name="arrow-left" class="size-4" stroke={2.6} /> All posts</a>
+          {draft && <span class={BADGE}>Draft · only on your computer</span>}
+        </div>
+        {
+          tags.length > 0 && (
+            <ul class="mt-9 flex flex-wrap gap-2" role="list" aria-label="Topics">
+              {tags.map((t) => (
+                <li>
+                  <a href={topicUrl(t)} class:list={[TAG, "transition hover:bg-primary hover:text-primary-foreground"]}>
+                    {t}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )
+        }
+        <h1 id="post-title" class="mt-5 font-display text-[clamp(2.25rem,1.55rem+2.7vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.025em] text-balance">{title}</h1>
+        <p class="lead mt-6">{description}</p>
+        <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-y border-line py-5">
+          <div class="flex items-center gap-3.5">
+            <a href="/about/" class="shrink-0 rounded-full" tabindex="-1" aria-hidden="true">
+              <Avatar class="size-12 rounded-full bg-primary-soft" />
+            </a>
+            <div class="leading-snug">
+              <p class="font-semibold"><a href="/about/" class="hover:text-primary">{SITE.name}</a></p>
+              <p class="text-sm text-muted-foreground">
+                <time datetime={isoDate(date)}>{formatDate(date)}</time> · {minutes} min read
+                {
+                  updated && (
+                    <>
+                      {" "}
+                      · Updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+                    </>
+                  )
+                }
+              </p>
+            </div>
+          </div>
+          <ShareButtons url={url} title={title} description={description} />
+        </div>
+      </div>
+    </header>
+
+    {
+      cover && (
+        <div class="mx-auto mt-10 max-w-6xl px-6">
+          <Image
+            src={cover}
+            alt={coverAlt ?? ""}
+            widths={[480, 800, 1200, 1600, 2200].filter((w) => w <= cover.width)}
+            sizes="(min-width: 1152px) 1104px, 92vw"
+            loading="eager"
+            fetchpriority="high"
+            class="h-auto w-full rounded-[2rem] border border-line object-cover shadow-soft sm:aspect-[16/9]"
+          />
+        </div>
+      )
+    }
+
+    {/* ── The post, with its table of contents ─────────────────────────── */}
+    <div class:list={["mx-auto max-w-6xl px-6 pt-10 pb-20 md:pt-14", showToc && "lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-16"]}>
+      <div class="min-w-0">
+        {
+          showToc && (
+            <details class="group/toc mb-10 rounded-2xl border border-line bg-card shadow-soft lg:hidden">
+              <summary class="flex cursor-pointer list-none items-center gap-3 px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
+                <Icon name="list" class="size-5 text-primary" stroke={2.2} /> On this page
+                <Icon name="chevron-right" class="ml-auto size-4 transition group-open/toc:rotate-90" stroke={2.6} />
+              </summary>
+              <ol class="space-y-1 border-t border-line px-5 py-4" role="list">
+                {toc.map((h) => (
+                  <li class:list={[h.depth === 3 && "pl-4"]}>
+                    <a href={`#${h.slug}`} class="block rounded-lg py-1 text-[0.9375rem] text-foreground/80 hover:text-primary">
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )
+        }
+
+        <div class="post-body max-w-[46rem]" data-post-body>
+          <Content />
+        </div>
+
+        <div class="mt-16 max-w-[46rem] space-y-8">
+          {/* share again, at the end */}
+          <section aria-labelledby="share-title" class="rounded-[1.75rem] border border-line bg-card p-6 shadow-soft sm:p-8">
+            <h2 id="share-title" class="font-display text-[1.375rem] leading-tight font-bold">Found it useful? Pass it on.</h2>
+            <ShareButtons url={url} title={title} description={description} variant="labels" class="mt-5" />
+          </section>
+
+          {/* who wrote it */}
+          <aside aria-label="About the author" class="flex flex-col gap-5 rounded-[1.75rem] bg-primary-soft p-6 sm:flex-row sm:items-center sm:p-8">
+            <Avatar class="size-20 shrink-0 rounded-full bg-card" />
+            <div>
+              <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">Written by</p>
+              <p class="mt-1 font-display text-2xl leading-tight font-bold">{SITE.name}</p>
+              <p class="mt-2 text-[1.0625rem] leading-relaxed text-foreground/80">
+                Product manager and product designer. I find out what’s worth building, design it so people get it on the first try, and see it all the way to
+                launch.
+              </p>
+              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold text-primary">
+                <a href="/about/" class="hover:text-primary-hover">About me</a>
+                <a href="/work/" class="hover:text-primary-hover">My work</a>
+                <a href={SITE.linkedin} target="_blank" rel="noreferrer" class="hover:text-primary-hover">
+                  LinkedIn <span aria-hidden="true">↗</span>
+                </a>
+              </p>
+            </div>
+          </aside>
+
+          <Comments title={title} id={post.id} url={url} draft={draft} />
+        </div>
+      </div>
+
+      {
+        showToc && (
+          <aside class="hidden lg:block" aria-labelledby="toc-title">
+            <nav class="sticky top-10" aria-labelledby="toc-title">
+              <p id="toc-title" class="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                <Icon name="list" class="size-4" stroke={2.4} /> On this page
+              </p>
+              <ol class="mt-4 space-y-1 border-l-2 border-line" role="list">
+                {toc.map((h) => (
+                  <li>
+                    <a
+                      href={`#${h.slug}`}
+                      data-toc-link={h.slug}
+                      class:list={[
+                        "-ml-0.5 block border-l-2 border-transparent py-1.5 pr-2 text-[0.9375rem] leading-snug text-muted-foreground transition-colors hover:text-foreground aria-[current=true]:border-primary aria-[current=true]:font-semibold aria-[current=true]:text-primary",
+                        h.depth === 3 ? "pl-7" : "pl-4",
+                      ]}
+                    >
+                      {h.text}
+                    </a>
+                  </li>
+                ))}
+              </ol>
+              <a href="#top" class="mt-6 inline-flex items-center gap-2 pl-4 text-sm font-semibold text-primary hover:text-primary-hover">
+                <Icon name="arrow-up" class="size-4" stroke={2.4} /> Back to the top
+              </a>
+            </nav>
+          </aside>
+        )
+      }
+    </div>
+  </article>
+
+  {
+    more.length > 0 && (
+      <section aria-labelledby="more-title" class="border-t border-line bg-card">
+        <div class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+          <div class="flex flex-wrap items-end justify-between gap-4">
+            <h2 id="more-title" class="heading-3 text-[1.75rem]">Keep reading</h2>
+            <a href="/blog/" class="inline-flex items-center gap-2 font-semibold text-primary hover:text-primary-hover">
+              All posts <Icon name="arrow-right" class="size-4" stroke={2.4} />
+            </a>
+          </div>
+          <ul class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8" role="list">
+            {more.map((p, i) => (
+              <li class="min-w-0">
+                <PostCard post={p} tone={i + 1} />
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+    )
+  }
+
+  <CtaBand
+    title="Want this kind of thinking on your team?"
+    text="I find out what’s worth building, design it so people get it on the first try, and see it through to launch."
+    linkedin
+    dog={{ line: "Want to see it in practice?", href: "/work/", link: "See the case studies →" }}
+  />
+</Base>
+
+<script>
+  import { copyText, toast } from "../../scripts/toast";
+
+  const body = document.querySelector<HTMLElement>("[data-post-body]");
+
+  // "All posts": back to the list as it was left (the same search and topic, the same place), if
+  // that's where the reader came from.
+  const back = document.querySelector<HTMLAnchorElement>("[data-back]");
+  back?.addEventListener("click", (event) => {
+    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    try {
+      const from = new URL(document.referrer);
+      if (from.origin === location.origin && /^\/blog\/(topic\/[^/]+\/)?$/.test(from.pathname) && history.length > 1) {
+        event.preventDefault();
+        history.back();
+      }
+    } catch {
+      /* no referrer: follow the link */
+    }
+  });
+
+  // The reading line: full when the end of the post reaches the bottom of the window.
+  const line = document.querySelector<HTMLElement>("[data-read-progress]");
+  let raf = 0;
+  const progress = () => {
+    if (!body || !line) return;
+    const r = body.getBoundingClientRect();
+    const done = (innerHeight - r.top) / Math.max(1, r.height);
+    line.style.setProperty("scale", `${Math.min(1, Math.max(0, done))} 1`);
+  };
+
+  // The section you're reading is marked in the table of contents.
+  const links = new Map([...document.querySelectorAll<HTMLAnchorElement>("[data-toc-link]")].map((a) => [a.dataset.tocLink!, a]));
+  const heads = body ? [...body.querySelectorAll<HTMLElement>("h2[id], h3[id]")].filter((h) => links.has(h.id)) : [];
+  const spy = () => {
+    if (!heads.length) return;
+    let current = heads[0]!.id;
+    for (const h of heads) if (h.getBoundingClientRect().top < innerHeight * 0.3) current = h.id;
+    for (const [id, a] of links) {
+      if (id === current) a.setAttribute("aria-current", "true");
+      else a.removeAttribute("aria-current");
+    }
+  };
+
+  const onScroll = () => {
+    cancelAnimationFrame(raf);
+    raf = requestAnimationFrame(() => {
+      progress();
+      spy();
+    });
+  };
+  addEventListener("scroll", onScroll, { passive: true });
+  addEventListener("resize", onScroll, { passive: true });
+  onScroll();
+
+  // A "#" beside each heading (on hover): a link to that part of the post, copied when clicked.
+  for (const h of body?.querySelectorAll<HTMLElement>("h2[id], h3[id]") ?? []) {
+    const a = document.createElement("a");
+    a.href = `#${h.id}`;
+    a.className = "heading-anchor";
+    a.textContent = "#";
+    // for the mouse; keyboards and screen readers have the table of contents
+    a.setAttribute("aria-hidden", "true");
+    a.tabIndex = -1;
+    a.addEventListener("click", async () => {
+      const link = new URL(`#${h.id}`, location.href).href;
+      toast((await copyText(link)) ? "Link to this part copied" : "Couldn’t copy the link");
+    });
+    h.append(a);
+  }
+
+  // Citations: when a post ends with a "References" (or "Sources") heading and a numbered list, every
+  // "[5]" or "[3, 4]" in the text links to its entry in that list. Without JavaScript they stay plain text.
+  const refsHeading = [...(body?.querySelectorAll<HTMLElement>("h2, h3, h4") ?? [])].find((h) =>
+    /^(references|sources)$/i.test((h.firstChild?.textContent ?? h.textContent ?? "").trim()),
+  );
+  const refs = refsHeading?.nextElementSibling;
+  if (body && refs instanceof HTMLOListElement) {
+    const items = [...refs.children].filter((li) => li.tagName === "LI");
+    items.forEach((li, i) => (li.id = `ref-${refs.start + i}`));
+    const last = refs.start + items.length - 1;
+    // a fresh expression each time: a shared /g one would remember where its last search stopped
+    const citation = () => /\[(\d+(?:\s*,\s*\d+)*)\]/g;
+    const walker = document.createTreeWalker(body, NodeFilter.SHOW_TEXT, {
+      acceptNode: (node) =>
+        node.parentElement?.closest("a, code, pre, h1, h2, h3, h4, h5, h6") || refs.contains(node) || !citation().test(node.nodeValue ?? "")
+          ? NodeFilter.FILTER_REJECT
+          : NodeFilter.FILTER_ACCEPT,
+    });
+    const found: Text[] = [];
+    while (walker.nextNode()) found.push(walker.currentNode as Text);
+    for (const node of found) {
+      const value = node.nodeValue ?? "";
+      const out = document.createDocumentFragment();
+      let from = 0;
+      for (const match of value.matchAll(citation())) {
+        const numbers = (match[1] ?? "").match(/\d+/g)!.map(Number);
+        if (!numbers.every((n) => n >= refs.start && n <= last)) continue;
+        out.append(value.slice(from, match.index), "[");
+        for (const part of (match[1] ?? "").split(/(\d+)/)) {
+          if (!part) continue;
+          if (!/^\d+$/.test(part)) {
+            out.append(part);
+            continue;
+          }
+          const a = document.createElement("a");
+          a.href = `#ref-${part}`;
+          a.className = "cite";
+          a.setAttribute("aria-label", `Reference ${part}`);
+          a.textContent = part;
+          out.append(a);
+        }
+        out.append("]");
+        from = (match.index ?? 0) + match[0].length;
+      }
+      if (from === 0) continue;
+      out.append(value.slice(from));
+      node.replaceWith(out);
+    }
+    // opened at a reference's address: go there now that it exists
+    if (/^#ref-\d+$/.test(location.hash)) document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+</script>

@@ -206,6 +206,6 @@ Udemy
 ## Languages
 
 - Lithuanian (native)
-- English (B2)
+- English (C1)
 - German (B1)
 - Turkish (A1)

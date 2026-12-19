@@ -50,3 +50,7 @@ design/           the picture masters
 ## Credits
 
 Fonts: [Bricolage Grotesque](https://github.com/ateliertriay/bricolage) and [DM Sans](https://github.com/googlefonts/dm-fonts) (SIL Open Font License 1.1). Share-button logos: [Simple Icons](https://simpleicons.org) (CC0). The dachshund is a clay render posed by `scripts/dachshund/`; Julija's portrait, the product pictures and the icons are drawn for this site in HTML and SVG. Built with [satori](https://github.com/vercel/satori) (link previews), [marked](https://marked.js.org) and [Playwright](https://playwright.dev) (the CV), [Sveltia CMS](https://sveltiacms.app) (the editor) and [Disqus](https://disqus.com) (comments).
+
+## License
+
+The code is under the [MIT License](LICENSE). The content isn't: the texts, the CV, the blog posts, the case studies and their pictures, and the pictures of Julija and her dachshund are © Julija Martinkutė, all rights reserved. The fonts keep their own licence (SIL Open Font License 1.1).

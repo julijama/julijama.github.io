@@ -2,6 +2,7 @@
   "name": "julijamartinkute-com",
   "type": "module",
   "private": true,
+  "license": "MIT",
   "engines": {
     "node": ">=22.23.4"
   },

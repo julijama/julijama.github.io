@@ -1,13 +1,15 @@
 ---
-// Every page's footer: Julija's round portrait with her name and role, and her copyright.
+// Every page's footer: Julija's round portrait with her name and role, her email address as text anyone
+// can read, select or copy (no email app needed), and her copyright.
 import Avatar from "./about/Avatar.astro";
+import Icon from "./Icon.astro";
 import { SITE } from "../site";
 
 const year = new Date().getFullYear();
 ---
 
-<footer class="border-t border-line bg-card">
-  <div class="mx-auto flex max-w-6xl flex-col gap-4 px-6 py-8 sm:flex-row sm:items-center sm:justify-between">
+<footer class="grow border-t border-line bg-card">
+  <div class="mx-auto flex max-w-6xl flex-col gap-x-8 gap-y-5 px-6 py-7 lg:flex-row lg:items-center lg:justify-between">
     <div class="flex items-center gap-4">
       <Avatar class="size-12 shrink-0 rounded-full bg-primary-soft" />
       <div>
@@ -15,6 +17,33 @@ const year = new Date().getFullYear();
         <p class="text-sm text-muted-foreground">{SITE.role}</p>
       </div>
     </div>
-    <p class="text-sm text-muted-foreground">© {year} {SITE.name} · Made with too much coffee and one patient dachshund.</p>
+    <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <span class="font-semibold select-all">{SITE.email}</span>
+      <button
+        type="button"
+        data-copy-email={SITE.email}
+        aria-label="Copy the email address"
+        hidden
+        class="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-line bg-background px-3.5 text-sm font-semibold transition-colors hover:border-primary/40 hover:bg-primary-soft"
+      >
+        <Icon name="copy" class="size-4 text-primary" stroke={2} /> Copy
+      </button>
+    </div>
+    <p class="text-sm text-muted-foreground">
+      © {year} {SITE.name}<br class="hidden lg:block" /> <span class="lg:hidden">· </span>Made with too much coffee and one patient dachshund.
+    </p>
   </div>
 </footer>
+
+<script>
+  import { copyText, toast } from "../scripts/toast";
+
+  // the button needs JavaScript, so it only shows up with it; the address itself is always there
+  for (const button of document.querySelectorAll<HTMLButtonElement>("[data-copy-email]")) {
+    const email = button.dataset.copyEmail!;
+    button.hidden = false;
+    button.addEventListener("click", async () => {
+      toast((await copyText(email)) ? "Email address copied" : `Couldn’t copy it. The address is ${email}`);
+    });
+  }
+</script>

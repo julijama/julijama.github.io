@@ -50,6 +50,12 @@ export function getTopics(posts: Post[]): Topic[] {
     .sort((a, b) => b.count - a.count || a.name.localeCompare(b.name));
 }
 
+/**
+ * Whether the topics sort the posts into different groups. With one post, or the same topics on every
+ * post, picking a topic would change nothing, so the site doesn't offer the choice (the topic pages stay).
+ */
+export const topicsSeparate = (posts: Post[]) => getTopics(posts).some((t) => t.count < posts.length);
+
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
 /** The words of a post, without any markup: for search and reading time. */

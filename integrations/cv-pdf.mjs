@@ -20,7 +20,7 @@ const OLD_CV_PDF = "/cv_julija_martinkute.pdf";
 /**
  * @param {string} url the CV page
  * @param {string} executablePath the browser
- * @param {(route: import("playwright-core").Route) => unknown} [serve] answers the page's requests itself
+ * @param {(route: import("playwright-core").Route) => unknown} [serve] decides about each of the page's requests
  */
 async function print(url, executablePath, serve) {
   const { chromium } = await import("playwright-core");
@@ -51,7 +51,9 @@ export default function cvPdf() {
         server.middlewares.use(async (req, res, next) => {
           if (!browser || req.url?.split("?")[0] !== CV_PDF) return next();
           try {
-            const pdf = await print(`http://${req.headers.host}${CV_PAGE}`, browser);
+            // Without the dev server's live reload: right after a change it would reload the page while it's
+            // being printed. The page is loaded fresh each time, so the PDF has the change anyway.
+            const pdf = await print(`http://${req.headers.host}${CV_PAGE}`, browser, (route) => (route.request().url().includes("/@vite/client") ? route.abort() : route.continue()));
             res.writeHead(200, { "Content-Type": "application/pdf", "Cache-Control": "no-store" });
             res.end(pdf);
           } catch (error) {

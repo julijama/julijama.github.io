@@ -41,7 +41,7 @@
 
 /*
  * Colours: two brand colours on warm white.
- *  - Wine, the colour of the dachshund's pullover: buttons, links, highlights and one dark band per page.
+ *  - Wine, the colour of the dachshund's pullover: buttons, links, highlights and the dark contact band.
  *  - Butter: small happy accents (the highlighter, badges, the odd sticker).
  * Everything else is warm neutrals. Every text pairing passes WCAG AA, most pass AAA
  * (white on wine 9.1:1, ink on butter 12.3:1, muted text on white 7.2:1).
@@ -51,7 +51,6 @@
   --background: oklch(98.5% 0.005 80); /* #fcfaf6 warm white */
   --foreground: oklch(22% 0.02 350); /* #22171c ink */
   --card: oklch(100% 0 0);
-  --card-foreground: oklch(22% 0.02 350);
   --muted: oklch(95.6% 0.007 80); /* #f3f0eb chips */
   --muted-foreground: oklch(46% 0.02 350); /* #61545a */
   --line: oklch(91.5% 0.008 350); /* #e7e1e4 hairlines */
@@ -64,7 +63,6 @@
   --secondary-foreground: oklch(22% 0.02 350);
   --secondary-soft: oklch(96.6% 0.045 92); /* #fff4d2 */
   --dark: oklch(23% 0.055 6); /* #311019 wine-black band */
-  --dark-2: oklch(29% 0.07 6); /* #471a26 */
   --ring: oklch(42% 0.14 8);
 }
 
@@ -83,7 +81,6 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
-  --color-card-foreground: var(--card-foreground);
   --color-muted: var(--muted);
   --color-muted-foreground: var(--muted-foreground);
   --color-line: var(--line);
@@ -96,7 +93,6 @@
   --color-secondary-foreground: var(--secondary-foreground);
   --color-secondary-soft: var(--secondary-soft);
   --color-dark: var(--dark);
-  --color-dark-2: var(--dark-2);
   --color-ring: var(--ring);
 
   /* Soft, layered shadows instead of outlines. */
@@ -122,37 +118,20 @@
     outline: 3px solid var(--ring);
     outline-offset: 3px;
   }
+  /* A link within the page glides to its section (the link has the focus then). A page opened at a
+     section, or with the back button, is there at once. */
   @media (prefers-reduced-motion: no-preference) {
-    html {
+    html:focus-within {
       scroll-behavior: smooth;
     }
   }
 }
 
 /*
- * Type scale, shared by every page. One H1 per page, H2 for sections, H3 for cards;
- * an eyebrow above a heading, a lead paragraph under it, then body copy.
+ * Type scale, shared by every page: one H1 per page, H2 for sections, H3 for what's in them, a lead
+ * paragraph under a heading, then body copy.
  */
 @layer components {
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.8125rem;
-    line-height: 1.4;
-    font-weight: 700;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--primary);
-  }
-  .eyebrow::before {
-    content: "";
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--secondary);
-    box-shadow: 0 0 0 3px var(--secondary-soft);
-  }
   .heading-1 {
     font-family: var(--font-display);
     font-weight: 700;
@@ -164,7 +143,7 @@
   .heading-2 {
     font-family: var(--font-display);
     font-weight: 700;
-    font-size: clamp(2rem, 1.5rem + 1.8vw, 3rem);
+    font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.375rem);
     line-height: 1.08;
     letter-spacing: -0.02em;
     text-wrap: balance;
@@ -196,199 +175,17 @@
     -webkit-box-decoration-break: clone;
     padding-inline: 0.06em;
   }
-  /* The backdrop of every hero picture and project frame: a smooth wash of soft wine and butter light
-     on white. No pattern, so the pictures in front stay calm. */
-  .stage {
-    background:
-      radial-gradient(120% 90% at 0% 0%, var(--primary-soft) 0%, transparent 60%),
-      radial-gradient(90% 80% at 100% 100%, var(--secondary-soft) 0%, transparent 65%),
-      var(--card);
-  }
-}
-
-/*
- * The little product UIs that illustrate the site (hero stages, cards). Charts, bars, ticks and
- * progress play once as they come into view (they wait while off-screen: [data-paused]); typing,
- * floating and pulses loop gently. With reduced motion every piece shows its finished state.
- */
-.ui-float {
-  animation: ui-float 7s ease-in-out infinite;
-}
-.ui-type {
-  animation: ui-type 11s infinite both;
-  animation-delay: var(--d, 0s);
-}
-.ui-caret {
-  animation: ui-caret 1s steps(1) infinite;
-}
-.ui-draw {
-  stroke-dasharray: 1;
-  animation: ui-draw 2.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-  animation-delay: var(--d, 0s);
-}
-.ui-grow {
-  transform-origin: left center;
-  animation: ui-grow 1.6s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-  animation-delay: var(--d, 0s);
-}
-.ui-rise {
-  transform-origin: bottom;
-  animation: ui-rise 1.2s cubic-bezier(0.3, 0.7, 0.2, 1) both;
-  animation-delay: var(--d, 0s);
-}
-.ui-check {
-  animation: ui-check 0.55s ease-out both;
-  animation-delay: var(--d, 0s);
-}
-.ui-pulse {
-  transform-box: fill-box;
-  transform-origin: center;
-  animation: ui-pulse 2.2s ease-out infinite;
-}
-.ui-cycle {
-  animation: ui-cycle 12s infinite both;
-  animation-delay: var(--d, 0s);
-}
-.ui-move {
-  animation: ui-move 9s ease-in-out infinite both;
-}
-[data-paused] :is(.ui-float, .ui-type, .ui-caret, .ui-draw, .ui-grow, .ui-rise, .ui-check, .ui-pulse, .ui-cycle, .ui-move) {
-  animation-play-state: paused;
-}
-@keyframes ui-float {
-  0%,
-  100% {
-    translate: 0 0;
-  }
-  50% {
-    translate: 0 -8px;
-  }
-}
-@keyframes ui-type {
-  0% {
-    clip-path: inset(0 100% 0 0);
-    animation-timing-function: steps(24, end);
-  }
-  14%,
-  86% {
-    clip-path: inset(0 0 0 0);
-    opacity: 1;
-  }
-  94%,
-  100% {
-    clip-path: inset(0 0 0 0);
-    opacity: 0;
-  }
-}
-@keyframes ui-caret {
-  50% {
-    opacity: 0;
-  }
-}
-@keyframes ui-draw {
-  from {
-    stroke-dashoffset: 1;
-  }
-  to {
-    stroke-dashoffset: 0;
-  }
-}
-@keyframes ui-grow {
-  from {
-    scale: 0 1;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes ui-rise {
-  from {
-    scale: 1 0;
-  }
-  to {
-    scale: 1 1;
-  }
-}
-@keyframes ui-check {
-  from {
-    opacity: 0;
-    scale: 0.4;
-  }
-  60% {
-    opacity: 1;
-    scale: 1.08;
-  }
-  to {
-    opacity: 1;
-    scale: 1;
-  }
-}
-@keyframes ui-pulse {
-  0% {
-    opacity: 0.55;
-    scale: 1;
-  }
-  100% {
-    opacity: 0;
-    scale: 2.6;
-  }
-}
-@keyframes ui-cycle {
-  0% {
-    opacity: 0;
-    translate: 0 10px;
-  }
-  4%,
-  30% {
-    opacity: 1;
-    translate: 0 0;
-  }
-  34%,
-  100% {
-    opacity: 0;
-    translate: 0 -10px;
-  }
-}
-@keyframes ui-move {
-  0%,
-  20% {
-    translate: 0 0;
-  }
-  45%,
-  70% {
-    translate: var(--to, 100%) 0;
-  }
-  90%,
-  100% {
-    translate: var(--to, 100%) 0;
-    opacity: 0;
-  }
-}
-
-/* A little hop when the dachshund guide says something new. */
-.dog-hop {
-  animation: dog-hop 0.6s ease-out;
-}
-@keyframes dog-hop {
-  0%,
-  100% {
-    transform: translateY(0) rotate(0);
-  }
-  35% {
-    transform: translateY(-8px) rotate(-5deg);
-  }
-  70% {
-    transform: translateY(0) rotate(2deg);
-  }
 }
 
 /*
  * The dachshund's moving parts (Dachshund.astro). The pivots are where the part meets the dog in the
- * picture: the root of the tail, and the paw that holds the magnifying glass.
+ * picture: the root of the tail, and the paw that holds the magnifying glass. He moves for under five
+ * seconds when the page opens, then rests (endless motion beside text needs a pause button: WCAG 2.2.2),
+ * and again while the mouse is on him.
  */
 .dog-tail {
   transform-origin: 16% 48.7%;
-  animation: dog-wag 2.6s ease-in-out infinite;
+  animation: dog-wag 2.4s ease-in-out 2;
 }
 @keyframes dog-wag {
   /* only upwards from where the render has it: the root stays hidden under the rump */
@@ -412,154 +209,28 @@
 }
 .dog-glass {
   transform-origin: 79.6% 70.8%;
-  animation: dog-search 3.4s ease-in-out infinite;
+  animation: dog-search 4.4s ease-in-out;
 }
 @keyframes dog-search {
   0%,
   100% {
+    rotate: 0deg;
+  }
+  25%,
+  75% {
     rotate: -7deg;
   }
   50% {
     rotate: 6deg;
   }
 }
-/* Happy jumping on all four paws: crouch, push off, float, land, squash. The shadow on the floor
-   shrinks while he is up. */
-.dog-jumping {
-  transform-origin: 50% 100%;
-  animation: dog-jump 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
+.dog:hover :is(.dog-tail, .dog-glass) {
+  animation-iteration-count: infinite;
 }
-@keyframes dog-jump {
-  0% {
-    translate: 0 0;
-    scale: 1.04 0.95;
-  }
-  12% {
-    translate: 0 0;
-    scale: 0.97 1.04;
-  }
-  40% {
-    translate: 0 -15%;
-    scale: 1 1;
-    rotate: -3deg;
-  }
-  64% {
-    translate: 0 0;
-    scale: 0.98 1.02;
-    rotate: 0deg;
-  }
-  72% {
-    scale: 1.05 0.94;
-  }
-  84%,
-  100% {
-    translate: 0 0;
-    scale: 1 1;
-  }
-}
-.dog-floor {
-  animation: dog-floor 1.9s cubic-bezier(0.3, 0.7, 0.3, 1) infinite;
-}
-@keyframes dog-floor {
-  0%,
-  12%,
-  64%,
-  100% {
-    scale: 1;
-    opacity: 1;
-  }
-  40% {
-    scale: 0.72;
-    opacity: 0.5;
-  }
-}
-/* One happy bounce (the problem picker plays it each time a problem gets solved). */
-.dog-cheer {
-  transform-origin: 50% 100%;
-  animation: dog-cheer 0.7s cubic-bezier(0.3, 0.7, 0.3, 1);
-}
-@keyframes dog-cheer {
-  0% {
-    translate: 0 0;
-    scale: 1.04 0.95;
-  }
-  40% {
-    translate: 0 -10%;
-    scale: 0.98 1.03;
-    rotate: -3deg;
-  }
-  75% {
-    translate: 0 0;
-    scale: 1.03 0.97;
-    rotate: 0deg;
-  }
-  100% {
-    translate: 0 0;
-    scale: 1 1;
-  }
-}
-/* Thought marks that pop up above him, one after another. */
-.dog-pop {
-  transform-box: fill-box;
-  transform-origin: 50% 100%;
-  animation: dog-pop 3.4s ease-in-out infinite both;
-  animation-delay: var(--d, 0s);
-}
-@keyframes dog-pop {
-  0%,
-  100% {
-    opacity: 0;
-    scale: 0.6;
-    translate: 0 6px;
-  }
-  12%,
-  70% {
-    opacity: 1;
-    scale: 1;
-    translate: 0 0;
-  }
-  84% {
-    opacity: 0;
-    translate: 0 -6px;
-  }
-}
-[data-paused] :is(.dog-tail, .dog-glass, .dog-jumping, .dog-floor, .dog-pop) {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .ui-float,
-  .ui-type,
-  .ui-caret,
-  .ui-draw,
-  .ui-grow,
-  .ui-rise,
-  .ui-check,
-  .ui-pulse,
-  .ui-cycle,
-  .ui-move,
-  .dog-hop,
   .dog-tail,
-  .dog-glass,
-  .dog-jumping,
-  .dog-floor,
-  .dog-cheer {
+  .dog-glass {
     animation: none !important;
-  }
-  /* thought marks: show the first one, still */
-  .dog-pop {
-    animation: none !important;
-    opacity: 0;
-  }
-  .dog-pop:first-child {
-    opacity: 1;
-  }
-  .ui-pulse {
-    opacity: 0;
-  }
-  /* Of the cycling lines, keep the first one on screen. */
-  .ui-cycle:not(:first-child) {
-    opacity: 0;
   }
 }
 
@@ -735,7 +406,7 @@
 .post-body a:not(.heading-anchor):hover {
   text-decoration-color: var(--primary);
 }
-/* A citation ("[3, 4]") links to its entry in the post's References (src/lib/rehype-citations.mjs). */
+/* A citation ("[3, 4]") links to its entry in the post's References (the script in pages/blog/[id].astro). */
 .post-body a.cite {
   text-decoration: none;
 }
@@ -905,41 +576,6 @@
   background: var(--secondary);
   color: inherit;
   padding-inline: 0.08em;
-}
-
-/* A word on hover or keyboard focus under a round icon button (the share buttons). */
-[data-tip] {
-  position: relative;
-}
-[data-tip]::after {
-  content: attr(data-tip);
-  position: absolute;
-  z-index: 20;
-  bottom: calc(100% + 0.5rem);
-  left: 50%;
-  translate: -50% 0.25rem;
-  border-radius: 0.5rem;
-  background: var(--foreground);
-  padding: 0.25rem 0.55rem;
-  color: var(--primary-foreground);
-  font-size: 0.75rem;
-  font-weight: 600;
-  line-height: 1.3;
-  white-space: nowrap;
-  opacity: 0;
-  pointer-events: none;
-  transition:
-    opacity 0.15s,
-    translate 0.15s;
-}
-[data-tip]:is(:hover, :focus-visible)::after {
-  opacity: 1;
-  translate: -50% 0;
-}
-@media (hover: none) {
-  [data-tip]:hover::after {
-    opacity: 0;
-  }
 }
 
 /* A short note at the bottom of the screen (src/scripts/toast.ts). */

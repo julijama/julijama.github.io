@@ -1,58 +1,38 @@
 ---
 // One project in the Work gallery: its stage of screens, what it was, Julija's role, and a link that
 // opens its case study (the whole card is clickable; the link is the title). Hovering fans the screens
-// out and tilts the stage towards the pointer (work/index.astro); `featured` lays it out side by side.
+// out; `featured` lays it out side by side.
 import Showcase from "./Showcase.astro";
-import Icon from "../Icon.astro";
-import { CHIP } from "../../site";
 import type { Project } from "../../data/work";
 
 interface Props {
   project: Project;
-  number: number;
-  total: number;
   featured?: boolean;
   eager?: boolean;
 }
 
-const { project: p, number, total, featured = false, eager = false } = Astro.props;
-const roles = (p.facts.find((f) => f.label === "My role")?.value.split(", ") ?? []).map((r) => r.charAt(0).toUpperCase() + r.slice(1));
-const nn = (n: number) => String(n).padStart(2, "0");
+const { project: p, featured = false, eager = false } = Astro.props;
 ---
 
 <article
   id={p.id}
   class:list={[
-    "group/card relative isolate flex scroll-mt-8 flex-col overflow-hidden rounded-[2rem] border border-line bg-background shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring motion-reduce:hover:translate-y-0",
+    "group/card relative isolate flex h-full scroll-mt-6 flex-col overflow-hidden rounded-[2rem] border border-line bg-card shadow-soft transition-shadow duration-300 hover:shadow-lift has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring",
     featured && "lg:flex-row",
   ]}
-  data-tilt
 >
-  <div class:list={["relative shrink-0 [perspective:1200px]", featured && "lg:w-[58%]"]}>
-    <Showcase
-      project={p}
-      size={featured ? "wide" : "card"}
-      eager={eager}
-      class:list={["aspect-[16/11] transition-transform duration-300 ease-out [transform:rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]", featured && "lg:aspect-auto lg:h-full lg:min-h-[27rem]"]}
-    />
-    <span aria-hidden="true" class="absolute top-4 left-4 rounded-full bg-card/90 px-3 py-1 text-xs font-bold tracking-[0.12em] text-foreground shadow-soft backdrop-blur">
-      {nn(number)} / {nn(total)}
-    </span>
-  </div>
-  <div class:list={["flex flex-1 flex-col p-6 md:p-8", featured && "lg:justify-center lg:p-12"]}>
-    <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">{p.kind}</p>
-    <h3 class:list={["mt-2 font-display leading-tight font-bold tracking-[-0.015em] text-balance", featured ? "text-[1.75rem] md:text-[2.125rem]" : "text-2xl md:text-[1.625rem]"]}>
+  <Showcase
+    project={p}
+    size={featured ? "wide" : "card"}
+    eager={eager}
+    class:list={["aspect-[16/11] shrink-0", featured && "lg:aspect-auto lg:min-h-[26rem] lg:w-[56%]"]}
+  />
+  <div class:list={["flex flex-1 flex-col p-6 md:p-8", featured && "lg:justify-center lg:p-11"]}>
+    <h2 class:list={["font-display leading-tight font-bold tracking-[-0.015em] text-balance", featured ? "text-[1.75rem] md:text-[2.125rem]" : "text-2xl md:text-[1.625rem]"]}>
       <a href={`/work/${p.id}/`} class="after:absolute after:inset-0 after:z-10 focus-visible:outline-none">{p.title}</a>
-    </h3>
-    <p class="copy mt-3">{p.teaser}</p>
-    <ul class="mt-5 flex flex-wrap gap-2" aria-label="My role">
-      {roles.map((r) => <li class={CHIP}>{r}</li>)}
-    </ul>
-    <span aria-hidden="true" class="mt-auto inline-flex items-center gap-3 pt-7 font-semibold text-primary">
-      Open the case study
-      <span class="grid size-9 place-items-center rounded-full bg-primary text-primary-foreground shadow-soft transition duration-300 group-hover/card:translate-x-1.5">
-        <Icon name="arrow-right" class="size-4" stroke={2.6} />
-      </span>
-    </span>
+    </h2>
+    <p class="copy mt-3 text-foreground/80">{p.teaser}</p>
+    <p class="mt-3 text-[0.9375rem] text-muted-foreground"><span class="font-semibold text-foreground">My role: </span>{p.brief.role}</p>
+    <p aria-hidden="true" class:list={["pt-6 font-semibold text-primary underline decoration-2 underline-offset-4", !featured && "mt-auto"]}>Open the case study</p>
   </div>
 </article>

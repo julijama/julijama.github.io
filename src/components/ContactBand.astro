@@ -1,0 +1,41 @@
+---
+// The dark wine band that closes the pages (not the blog's): what Julija is open to, "Email me" and
+// LinkedIn. It says the same everywhere; the words are in SITE (src/site.ts). Her dachshund stands on
+// its top edge, unless he's in the picture just above.
+import Dachshund from "./Dachshund.astro";
+import { BUTTON, EMAIL_LINK, SITE } from "../site";
+
+interface Props {
+  dog?: boolean;
+}
+
+const { dog = true } = Astro.props;
+// "full-time" stays on one line
+const availability = SITE.availability.replace(/\w+-\w+/g, (word) => `<span class="whitespace-nowrap">${word}</span>`);
+---
+
+<section id="contact" aria-labelledby="contact-title" class:list={["mx-auto max-w-6xl scroll-mt-6 px-4 pb-12 sm:px-6", dog ? "pt-32 sm:pt-36" : "pt-14"]}>
+  <div class="relative isolate rounded-[2rem] bg-dark px-6 py-10 text-primary-foreground shadow-lift sm:px-10 md:py-12 lg:px-14">
+    <div aria-hidden="true" class="absolute inset-0 -z-10 overflow-hidden rounded-[2rem]">
+      <div class="absolute -top-24 -right-16 size-80 rounded-full bg-primary opacity-60 blur-3xl"></div>
+    </div>
+    {dog && <Dachshund class="absolute bottom-[calc(100%-6px)] left-6 w-28 sm:left-10 sm:w-36" sizes="(min-width: 640px) 144px, 112px" />}
+    <div class="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12">
+      <div class="max-w-[38rem]">
+        <h2 id="contact-title" class="font-display text-[clamp(1.5rem,1.15rem+1.5vw,2.25rem)] leading-[1.14] font-bold tracking-[-0.02em] text-balance" set:html={availability} />
+        <p class="mt-3 text-lg text-primary-foreground/85">{SITE.invitation}</p>
+      </div>
+      <div class="flex shrink-0 flex-wrap gap-3">
+        <a href={EMAIL_LINK} class={BUTTON.secondary}>Email me</a>
+        <a
+          href={SITE.linkedin}
+          target="_blank"
+          rel="noreferrer"
+          class="inline-flex items-center justify-center rounded-full border border-primary-foreground/40 px-6 py-3 font-semibold transition duration-200 hover:-translate-y-0.5 hover:bg-primary-foreground/10"
+        >
+          LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+  </div>
+</section>

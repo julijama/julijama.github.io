@@ -18,8 +18,10 @@ dashes) with an `index.md` in it and the post's pictures beside it:
 ```md
 ---
 title: What a week of user interviews taught me
-description: One or two sentences for the cards, search results and link previews.
+description: One or two sentences for the top of the post, search results and link previews.
 date: 2026-12-16
+teaser: An optional short story that makes people want to read on.
+related: camera
 tags:
   - Research
   - Product management
@@ -31,7 +33,11 @@ draft: true
 The post, in Markdown. ![What this picture shows](screen.png)
 ```
 
-`updated: 2027-01-10` marks a later change. The build checks every post and says what's missing.
+- `teaser` shows instead of the description on Home and at the top of the Blog, while the post is the newest.
+- `related` links a case study at the end of the post, by its id (`eloop`, `swapy`, `eshop` or `camera`).
+- `updated: 2027-01-10` marks a later change.
+
+The build checks every post and says what's missing.
 
 ## Drafts
 
@@ -45,10 +51,11 @@ Move a folder back into `src/content/blog/` to see it again.
 
 ## Topics, search and pictures
 
-- **Topics** are the `tags`: each is a button on the blog page and a page at `/blog/topic/<topic>/`.
+- **Topics** are the `tags`: each has a page at `/blog/topic/<topic>/`. Their buttons show on the blog page
+  once they sort the posts into different groups; with one post, picking a topic would change nothing.
 - **Search** looks through the titles, summaries, topics and full text of every post, ignoring capitals
-  and accents. The search and the topic are in the address (`/blog/topic/research/?q=interviews`), so a
-  search can be shared. `/` jumps to the search box; Escape clears it.
+  and accents. The search box shows from the second post on. The search and the topic are in the address
+  (`/blog/topic/research/?q=interviews`), so a search can be shared; Escape clears it.
 - **Pictures** are made the right size for every screen. A cover is cut to 16:9 on the post and 16:10 on
   its card; a post without one gets a drawn card.
 
@@ -60,7 +67,7 @@ They're plain links, so nothing from those sites loads until someone clicks. Its
 `/sitemap.xml` lists every page, and `/robots.txt` points to it.
 
 **Citations.** End a post with a heading called "References" and a numbered list of sources, and every
-citation in the text, such as `[5]` or `[3, 4]`, links to its entry in that list
-(`src/lib/rehype-citations.mjs`). Write them as plain text; the links are added when the site is built.
+citation in the text, such as `[5]` or `[3, 4]`, links to its entry in that list. Write them as plain text;
+the page adds the links (the script in `src/pages/blog/[id].astro`).
 
 Comments: see [Comments](comments.md).

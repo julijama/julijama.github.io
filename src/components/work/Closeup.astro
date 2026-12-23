@@ -1,0 +1,76 @@
+---
+// A close-up of one of Julija's screens: only the part that shows a decision, large enough to read, on
+// the project's own colours, with a ring around the detail that matters. With `zoom` it opens the whole
+// screen large (Lightbox.astro). What to show is in src/data/work.ts (Closeup).
+import { Image, getImage } from "astro:assets";
+import Icon from "../Icon.astro";
+import type { Closeup } from "../../data/work";
+
+interface Props {
+  view: Pick<Closeup, "screen" | "alt" | "from" | "to" | "ring">;
+  /** The project's colours (its theme's stage), behind the close-up. */
+  stage: string;
+  /** How wide the close-up is shown, for the browser to pick a file (an <img sizes> value). */
+  sizes: string;
+  /** Open the whole screen on click, stepping through the pictures of this group. */
+  zoom?: string;
+  eager?: boolean;
+  class?: string;
+}
+
+const { view, stage, sizes, zoom, eager = false, class: className } = Astro.props;
+const { screen, alt, from, to, ring } = view;
+const { image } = screen;
+const height = (to - from) * image.height;
+const widths = [360, 560, 780].filter((w) => w < image.width);
+widths.push(Math.min(image.width, 1560));
+const large = zoom ? await getImage({ src: image, width: Math.min(image.width, 1000), format: "webp", quality: 82 }) : undefined;
+const percent = (n: number) => `${(n * 100).toFixed(2)}%`;
+const Wrap = large ? "a" : "div";
+const wrapProps = large
+  ? { href: large.src, "data-zoom": "", "data-group": zoom, "data-caption": screen.caption ?? "", "data-alt": screen.alt, "data-long": screen.long ? "" : undefined }
+  : {};
+---
+
+<Wrap
+  {...wrapProps}
+  class:list={["group/closeup relative block rounded-[1.75rem] p-[clamp(1rem,5%,2rem)]", large && "cursor-zoom-in", className]}
+  style={`background:${stage}`}
+>
+  <span class="relative block overflow-hidden rounded-[1.125rem] bg-white shadow-lift" style={`aspect-ratio:${image.width}/${height.toFixed(1)}`}>
+    <Image
+      src={image}
+      alt={alt}
+      widths={widths}
+      sizes={sizes}
+      quality={84}
+      loading={eager ? "eager" : "lazy"}
+      decoding="async"
+      class="absolute inset-x-0 h-auto w-full max-w-none"
+      style={`top:${percent(-from / (to - from))}`}
+    />
+    {ring && <span aria-hidden="true" class="closeup-ring" style={`left:${percent(ring[0])};top:${percent(ring[1])};width:${percent(ring[2])};height:${percent(ring[3])}`} />}
+  </span>
+  {
+    large && (
+      <>
+        <span aria-hidden="true" class="absolute right-1.5 bottom-1.5 grid size-9 place-items-center rounded-full bg-card text-primary shadow-lift transition group-hover/closeup:bg-primary group-hover/closeup:text-primary-foreground">
+          <Icon name="expand" class="size-4" stroke={2.2} />
+        </span>
+        <span class="sr-only"> (opens the whole screen)</span>
+      </>
+    )
+  }
+</Wrap>
+
+<style>
+  /* wine inside butter: it reads on light screens and on dark ones */
+  .closeup-ring {
+    position: absolute;
+    border: 3px solid var(--primary);
+    border-radius: 1rem;
+    box-shadow:
+      0 0 0 4px var(--secondary),
+      inset 0 0 0 1px oklch(100% 0 0 / 0.6);
+  }
+</style>

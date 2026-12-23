@@ -1,20 +1,36 @@
 # The pages
 
-- **Ideas** (`/`): what Julija offers, told as a story, for clients and employers alike. The hero
-  ("Products worth staying for.") starts from her three questions (what makes people try a product,
-  stay or leave) with a switch that shows what she does about each. Then the tasks teams ask her for
-  (tick them, show more or add your own, and send the list by email), "Pick your problem" (six everyday
-  problems, each with how she'd solve it and why she can), why one person for both, three ways to work
-  together, and five questions people ask.
-- **About** (`/about/`): Julija herself, as a story, laid out unlike Ideas. A centred hero ("I came for
-  the roadmaps. I stayed for the pixels."), her story and the path that got her here (with the years),
-  where she has worked, where she goes deep, her toolkit, courses, education and languages, how she
-  solves problems, and off the clock. Her dachshund guides the tour.
-- **CV** (`/cv/`): her CV as a sheet of paper in the site's look, with **Download PDF**. Every page's
-  "let's talk" band links to it. See [The CV](cv.md).
-- **Work** (`/work/`): a gallery of four case studies (eloop car sharing, the Swapy learning app, a beauty
-  e-shop and R&D Camera). Each opens on a page of its own (`/work/eloop/`
-  and so on): where it started, what she did, how it turned out (every screen, in phones you can
-  swipe) and what she learned. Every picture opens large.
-- **Blog** (`/blog/`): her posts, newest first, with search and topics; each topic has its own page.
-  A post has share buttons, a table of contents, comments and more posts to read. See [The blog](blog.md).
+Every page has the same header (Home, Work, Blog, About, CV and **Email me**; behind a **Menu** button on
+small screens) and footer (Julija's name and role, and her email address as text to read or copy). Home,
+Work, the case studies and About end with the same contact band.
+
+- **Home** (`/`): four short sections. The introduction (name, role, headline, two sentences, **View my
+  work** and **View CV**), two examples of her work (a product decision next to a design one), her latest
+  article, and how to reach her.
+- **Work** (`/work/`): the case studies as cards. Each opens on a page of its own (`/work/eloop/` and so
+  on): a summary (problem, key decision, role, status, evidence), the decision up close, where it started,
+  what she did, every screen and what she learned. **All work** goes back to the project's card.
+- **Blog** (`/blog/`): her newest post first. Search appears with the second post, and topics once they
+  sort the posts into different groups. See [The blog](blog.md).
+- **About** (`/about/`): why she designs, one line for each of four roles, and life outside work. Dates,
+  education, certificates and tools are in the CV only.
+- **CV** (`/cv/`): her CV as a sheet of paper in the site's look, with **Download PDF**. See [The CV](cv.md).
+
+## Limits worth keeping
+
+| Page  | Limit                                                                                          |
+| ----- | ---------------------------------------------------------------------------------------------- |
+| Home  | 300 words with the menu and footer, and 3 screens at 1363 × 936; an introduction of 40 words; 45 words an example |
+| About | 400 words with the menu and footer                                                             |
+| CV    | a profile of 45 words; up to three bullets a job; two pages                                    |
+
+So on Home, something new replaces something else. Links to sections the pages used to have (`/#services`,
+`/#faq`, `/about/#tour` and others) still land on the section that replaced them.
+
+## A product case study
+
+The first example on Home is a role, not a case study, so it's labelled "Experience" and links to that job
+in the CV. Once there is a product case study in `projects` (`src/data/work.ts`), put its id in
+`selected.product.caseStudy` in the same file: the label becomes "Case study" and the link "Read the case
+study". The count on the Work page and the previous and next links follow by themselves. The Work page
+says "mobile design projects"; change those words in `src/pages/work/index.astro`.

@@ -1,14 +1,16 @@
 ---
-// The blog page (/blog/) and each topic's page (/blog/topic/<topic>/): every post as a card, newest
-// first, with a search box that looks through every word of every post and the topics as buttons.
-// Searching and picking a topic happen in place and update the address (?q=… and the topic's page),
-// so a search or a topic can be shared and the browser's back button steps through them. Without
-// JavaScript the topic buttons are plain links to the topic pages, and every post is listed.
+// The blog page (/blog/) and each topic's page (/blog/topic/<topic>/). The writing comes first: the
+// newest post leads (LeadPost.astro), then the others as cards. The search box, which looks through every
+// word of every post, appears with the second post; the topic buttons appear once the topics separate
+// the posts into different groups. Searching and picking a topic happen in place and update the address
+// (?q=… and the topic's page), so a search or a topic can be shared and the browser's back button steps
+// through them. Without JavaScript the topic buttons are plain links, and every post is listed.
 import Dachshund from "../Dachshund.astro";
 import Icon from "../Icon.astro";
+import LeadPost from "./LeadPost.astro";
 import PostCard from "./PostCard.astro";
 import { BUTTON, pageTitle } from "../../site";
-import { topicSlug, type Post, type Topic } from "../../lib/blog";
+import { topicSlug, topicsSeparate, type Post, type Topic } from "../../lib/blog";
 
 interface Props {
   posts: Post[];
@@ -20,132 +22,137 @@ interface Props {
 const { posts, topics, active } = Astro.props;
 const inTopic = (post: Post) => !active || post.data.tags.some((t) => topicSlug(t) === active.slug);
 const shown = posts.filter(inTopic).length;
-const status = active ? `${shown} ${shown === 1 ? "post" : "posts"} about ${active.name}` : `${shown} ${shown === 1 ? "post" : "posts"}`;
+const several = posts.length > 1;
+const separate = topicsSeparate(posts);
 const chip =
-  "group/chip inline-flex items-center gap-2 rounded-full border border-line bg-card py-2 pr-2 pl-4 text-[0.9375rem] font-semibold text-foreground/85 shadow-soft transition not-aria-[current=page]:hover:border-primary/30 not-aria-[current=page]:hover:text-primary aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
-const count = "grid min-w-6 place-items-center rounded-full bg-muted px-1.5 text-xs font-bold text-muted-foreground group-aria-[current=page]/chip:bg-primary-foreground/20 group-aria-[current=page]/chip:text-primary-foreground";
+  "inline-flex min-h-10 items-center rounded-full border border-line bg-card px-4 text-[0.9375rem] font-semibold text-foreground/85 transition-colors not-aria-[current=page]:hover:border-primary/40 not-aria-[current=page]:hover:bg-primary-soft aria-[current=page]:border-primary aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground";
 ---
 
-<div data-blog data-active={active?.slug ?? ""} data-title-all={pageTitle("Blog")}>
-  {/* ── Hero: what the blog is, the search and the topics ─────────────── */}
-  <section class="mx-auto max-w-6xl px-6 pt-8 pb-14 lg:pt-12 lg:pb-16">
-    {/* the detective dachshund stands on the right end of the search bar */}
-    <div class="grid items-end gap-x-10 sm:grid-cols-[1fr_auto]">
-      <div class="max-w-3xl pb-10">
-        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 text-sm font-semibold shadow-soft">
-          <span class="size-2 rounded-full bg-secondary ring-3 ring-secondary-soft"></span>
-          {`Blog · ${posts.length} ${posts.length === 1 ? "post" : "posts"}`}
-        </p>
-        <h1 class="heading-1 mt-6">Notes from <span class="marker whitespace-nowrap">building products.</span></h1>
-        <p class="lead mt-6 max-w-2xl">
-          What I learn about product management, design and getting things live, written down as I go. Search the posts, or pick a topic.
-        </p>
-      </div>
-      <Dachshund pose="detective" class="relative z-10 -mb-3 hidden w-40 justify-self-end sm:block lg:mr-6 lg:w-56" sizes="(min-width: 1024px) 224px, 160px" eager />
-    </div>
+<div data-blog data-active={active?.slug ?? ""} data-active-name={active?.name ?? ""} data-title-all={pageTitle("Blog")} class="mx-auto max-w-6xl px-6 pt-3 md:pt-6">
+  <div class="flex items-center justify-between gap-6">
+    <h1 class="font-display text-2xl font-bold tracking-[-0.015em]">{active && !several ? `Blog: ${active.name}` : "Blog"}</h1>
+    <a href="/blog/rss.xml" class="inline-flex min-h-10 shrink-0 items-center gap-2 text-[0.9375rem] font-semibold text-primary hover:text-primary-hover">
+      <Icon name="rss" class="size-5" stroke={2.2} /> Follow by RSS
+    </a>
+  </div>
 
-    <form role="search" action="/blog/" method="get" class="relative" data-search-form hidden>
-      <label for="blog-search" class="sr-only">Search the blog</label>
-      <Icon name="search" class="pointer-events-none absolute top-1/2 left-5 size-6 -translate-y-1/2 text-primary" stroke={2.2} />
-      <input
-        id="blog-search"
-        name="q"
-        type="search"
-        autocomplete="off"
-        spellcheck="false"
-        placeholder="Search every post…"
-        class="peer h-16 w-full rounded-full border border-line bg-card pr-14 pl-14 text-lg shadow-soft transition placeholder:text-muted-foreground/80 focus:border-primary/50 focus:shadow-lift sm:pr-28 [&::-webkit-search-cancel-button]:hidden"
-        data-search
-      />
-      <kbd
-        aria-hidden="true"
-        class="pointer-events-none absolute top-1/2 right-5 hidden -translate-y-1/2 rounded-md border border-line bg-muted px-2 py-0.5 font-sans text-sm font-semibold text-muted-foreground peer-focus:opacity-0 peer-[:not(:placeholder-shown)]:opacity-0 md:block"
-        >/</kbd
-      >
-      <button
-        type="button"
-        class="absolute top-1/2 right-3 hidden -translate-y-1/2 items-center gap-1.5 rounded-full bg-muted p-2.5 text-sm font-semibold text-foreground/80 transition hover:bg-primary-soft hover:text-primary sm:py-2 sm:pr-3.5 sm:pl-3"
-        aria-label="Clear the search"
-        data-search-clear
-      >
-        <Icon name="x" class="size-4" stroke={2.6} /><span aria-hidden="true" class="max-sm:hidden">Clear</span>
-      </button>
-    </form>
-
-    <div class="mt-7 flex flex-wrap items-start justify-between gap-x-8 gap-y-5">
-      {
-        topics.length > 0 && (
+  {
+    several && (
+      <div class="mt-5 flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <form role="search" action="/blog/" method="get" class="relative lg:w-[24rem]" data-search-form hidden>
+          <label for="blog-search" class="sr-only">
+            Search the blog
+          </label>
+          <Icon name="search" class="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-primary" stroke={2.2} />
+          <input
+            id="blog-search"
+            name="q"
+            type="search"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Search every post"
+            class="h-12 w-full rounded-full border border-line bg-card pr-12 pl-11 transition placeholder:text-muted-foreground focus:border-primary/50 [&::-webkit-search-cancel-button]:hidden"
+            data-search
+          />
+          <button
+            type="button"
+            class="absolute top-1/2 right-1.5 hidden size-9 -translate-y-1/2 items-center justify-center rounded-full text-foreground/80 transition-colors hover:bg-primary-soft hover:text-primary"
+            aria-label="Clear the search"
+            data-search-clear
+          >
+            <Icon name="x" class="size-4" stroke={2.6} />
+          </button>
+        </form>
+        {separate && (
           <nav aria-label="Topics">
-            <ul class="flex flex-wrap gap-2.5" role="list">
+            <ul class="flex flex-wrap gap-2" role="list">
               <li>
                 <a href="/blog/" class={chip} aria-current={active ? undefined : "page"} data-topic="">
-                  All posts <span class={count}>{posts.length}</span>
+                  All posts
                 </a>
               </li>
               {topics.map((t) => (
                 <li>
                   <a href={`/blog/topic/${t.slug}/`} class={chip} aria-current={active?.slug === t.slug ? "page" : undefined} data-topic={t.slug} data-topic-name={t.name}>
-                    {t.name} <span class={count}>{t.count}</span>
+                    {t.name}
                   </a>
                 </li>
               ))}
             </ul>
           </nav>
-        )
-      }
-      <a href="/blog/rss.xml" class="inline-flex shrink-0 items-center gap-2 py-2 text-[0.9375rem] font-semibold text-primary hover:text-primary-hover">
-        <Icon name="rss" class="size-5" stroke={2.2} /> Follow by RSS
-      </a>
-    </div>
-  </section>
+        )}
+      </div>
+    )
+  }
 
   {/* ── The posts ─────────────────────────────────────────────────────── */}
-  <section aria-labelledby="posts-title" class="border-t border-line bg-card">
-    <div class="mx-auto max-w-6xl px-6 pt-12 pb-16 md:pb-20">
-      <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-2">
-        <h2 id="posts-title" class="heading-3 text-[1.75rem]" data-list-title>{active ? `Posts about ${active.name}` : "All posts"}</h2>
-        <p class="text-[0.9375rem] font-semibold text-muted-foreground" role="status" data-status>{status}</p>
+  {
+    posts.length === 0 && (
+      <div class="mt-8 mb-16 grid items-center gap-8 rounded-[2rem] border border-line bg-card p-8 sm:grid-cols-[auto_1fr] sm:p-10">
+        <Dachshund pose="sit" class="mx-auto w-48" sizes="192px" />
+        <div>
+          <p class="heading-3 text-2xl">The first posts are on their way.</p>
+          <p class="copy mt-2">Meanwhile, the case studies show how I work, from the first question to the final screen.</p>
+          <a href="/work/" class:list={[BUTTON.primary, "mt-6"]}>
+            See my work
+          </a>
+        </div>
       </div>
-      {
-        posts.length > 0 ? (
-          <ol role="list" class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8" data-post-list>
-            {posts.map((post, i) => (
-              <li
-                class:list={["min-w-0", i === 0 && "md:col-span-2 lg:col-span-3"]}
-                data-post={post.id}
-                data-topics={post.data.tags.map(topicSlug).join(" ")}
-                hidden={!inTopic(post)}
-              >
-                <PostCard post={post} featured={i === 0} eager={i < 2} tone={i} />
-              </li>
-            ))}
-          </ol>
-        ) : (
-          <div class="mt-8 grid items-center gap-8 rounded-[2rem] border border-line bg-background p-8 sm:grid-cols-[auto_1fr] sm:p-10">
-            <Dachshund pose="sit" class="mx-auto w-48" sizes="192px" />
-            <div>
-              <p class="heading-3 text-2xl">The first posts are on their way.</p>
-              <p class="copy mt-2">Meanwhile, the case studies show how I work, from the first question to the final screen.</p>
-              <a href="/work/" class:list={[BUTTON.primary, "mt-6"]}>
-                See my work <Icon name="arrow-right" class="size-5" stroke={2.2} />
+    )
+  }
+  {
+    posts.length === 1 && (
+      <div class="relative pt-6 pb-40 sm:pb-44 md:pt-10 lg:pb-24">
+        <LeadPost post={posts[0]!} />
+        {/* he stands on the footer's edge */}
+        <Dachshund pose="detective" class="absolute right-0 bottom-0 w-36 sm:w-44 lg:w-60" sizes="(min-width: 1024px) 240px, 176px" eager />
+      </div>
+    )
+  }
+  {
+    several && (
+      <section aria-labelledby="posts-title" class="pt-8 pb-16 md:pb-20">
+        <h2 id="posts-title" class="sr-only" data-list-title>
+          {active ? `Posts about ${active.name}` : "All posts"}
+        </h2>
+        <p
+          class="font-semibold text-muted-foreground not-empty:mb-6"
+          role="status"
+          data-status
+          set:text={active ? `${shown} ${shown === 1 ? "post" : "posts"} about ${active.name}` : ""}
+        />
+        <ol role="list" class="grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8" data-post-list>
+          {posts.map((post, i) => (
+            <li
+              class:list={["min-w-0", i === 0 && "pb-6 md:col-span-2 lg:col-span-3"]}
+              data-post={post.id}
+              data-topics={post.data.tags.map(topicSlug).join(" ")}
+              hidden={!inTopic(post)}
+            >
+              {i === 0 ? <LeadPost post={post} as="h3" topics={separate} /> : <PostCard post={post} eager={i < 3} tone={i} />}
+            </li>
+          ))}
+        </ol>
+        <div class="grid items-center gap-8 rounded-[2rem] border-2 border-dashed border-line bg-card p-8 sm:grid-cols-[auto_1fr] sm:p-10" data-empty hidden>
+          <Dachshund pose="worried" class="mx-auto w-44" sizes="176px" />
+          <div>
+            <p class="heading-3 text-2xl" data-empty-title>
+              No posts match that.
+            </p>
+            <p class="copy mt-2">Try a shorter word, check the spelling, or look through all the posts.</p>
+            <div class="mt-6 flex flex-wrap gap-3">
+              <button type="button" class={BUTTON.primary} data-empty-clear>
+                Clear the search
+              </button>
+              <a href="/blog/" class={BUTTON.plain} data-topic="" data-empty-all>
+                See all posts
               </a>
             </div>
           </div>
-        )
-      }
-      <div class="mt-8 grid items-center gap-8 rounded-[2rem] border-2 border-dashed border-line bg-background p-8 sm:grid-cols-[auto_1fr] sm:p-10" data-empty hidden>
-        <Dachshund pose="worried" class="mx-auto w-44" sizes="176px" />
-        <div>
-          <p class="heading-3 text-2xl" data-empty-title>No posts match that.</p>
-          <p class="copy mt-2">Try a shorter word, check the spelling, or look through all the posts.</p>
-          <div class="mt-6 flex flex-wrap gap-3">
-            <button type="button" class={BUTTON.primary} data-empty-clear>Clear the search</button>
-            <a href="/blog/" class={BUTTON.plain} data-topic="" data-empty-all>See all posts</a>
-          </div>
         </div>
-      </div>
-    </div>
-  </section>
+      </section>
+    )
+  }
 </div>
 
 <script>
@@ -295,14 +302,16 @@ const count = "grid min-w-6 place-items-center rounded-full bg-muted px-1.5 text
         item.snippet.innerHTML = snippet && `<span class="font-semibold text-foreground">In the post:</span> ${snippet}`;
       }
 
-      const name = names.get(topic) ?? "";
+      const name = names.get(topic) ?? root.dataset.activeName ?? "";
       const q = query.trim();
       const posts = (n: number) => `${n} ${n === 1 ? "post" : "posts"}`;
       status.textContent = q
         ? shown
           ? `${posts(shown)}${topic ? ` about ${name}` : ""} ${shown === 1 ? "matches" : "match"} “${q}”`
           : `No posts${topic ? ` about ${name}` : ""} match “${q}”`
-        : `${posts(shown)}${topic ? ` about ${name}` : ""}`;
+        : topic
+          ? `${posts(shown)} about ${name}`
+          : "";
       listTitle.textContent = topic ? `Posts about ${name}` : "All posts";
       document.title = topic ? `${name} · ${titleAll}` : titleAll;
 
@@ -380,21 +389,12 @@ const count = "grid min-w-6 place-items-center rounded-full bg-muted px-1.5 text
     // Back and forward between topics and searches.
     const read = () => {
       const m = location.pathname.match(/^\/blog\/topic\/([^/]+)\/?$/);
-      topic = m && names.has(m[1]!) ? m[1]! : "";
+      topic = m && (names.has(m[1]!) || m[1] === root.dataset.active) ? m[1]! : "";
       query = new URLSearchParams(location.search).get("q") ?? "";
       input.value = query;
       run();
     };
     addEventListener("popstate", read);
-
-    // "/" anywhere on the page jumps to the search box.
-    addEventListener("keydown", (e) => {
-      if (e.key !== "/" || e.metaKey || e.ctrlKey || e.altKey) return;
-      const t = e.target as HTMLElement;
-      if (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)) return;
-      e.preventDefault();
-      input.focus();
-    });
 
     form.hidden = false;
     read();

@@ -1,6 +1,8 @@
-// Julija's five case studies: the Work gallery (/work/) and one page each (/work/<id>/).
-// Every fact, picture and screen comes from her own case studies on her earlier site (texts, screens,
-// wireframes, moodboards and notes); nothing is made up, and there are no results she didn't measure.
+// Julija's case studies: the Work gallery (/work/) and one page each (/work/<id>/), in this order (the
+// count, "previous" and "next" follow from it). Every fact, picture and screen comes from her own case
+// studies on her earlier site (texts, screens, wireframes, moodboards and notes); nothing is made up,
+// and there are no results she didn't measure. A page opens with its brief (problem, role, status, key
+// decision, evidence) and that decision up close, before the longer story of how she got there.
 // The pictures are masters in src/assets/work/ (scripts/work/import_masters.py and extract_screens.py).
 import type { ImageMetadata } from "astro";
 
@@ -18,8 +20,6 @@ export interface Pic {
   caption?: string;
   /** Span the whole picture grid instead of one column. */
   wide?: boolean;
-  /** A single tall phone screen: shown in a phone, not too big. */
-  phone?: boolean;
 }
 
 /** One screen of the finished design, shown in a device frame (Device.astro). */
@@ -30,6 +30,23 @@ export interface Screen {
   device: "phone" | "laptop";
   /** A page longer than the phone: it scrolls inside the phone. */
   long?: boolean;
+}
+
+/**
+ * A close-up of a screen: the part that shows the decision, large enough to read. It opens the whole
+ * screen. On a page, close-ups in a row should have about the same shape.
+ */
+export interface Closeup {
+  screen: Screen;
+  /** What the part you see shows, for people who can't see it. */
+  alt: string;
+  label: string;
+  text: string;
+  /** The part of the screen to show, from its top (0) to its bottom (1). */
+  from: number;
+  to: number;
+  /** A ring around the detail that matters: left, top, width and height within the close-up (0 to 1). */
+  ring?: [left: number, top: number, width: number, height: number];
 }
 
 export interface Project {
@@ -46,7 +63,10 @@ export interface Project {
   theme: { stage: string; glow: string; dark?: boolean };
   /** The screens on the project's stage: three phones (left, front, right), or a laptop and a window behind it. */
   showcase: Screen[];
-  facts: { label: string; value: string }[];
+  /** The project in five lines, at the top of its page. `status` says plainly how far it got. */
+  brief: { problem: string; role: string; status: string; decision: string; evidence: string };
+  /** The one decision this case study is about, before the process. `notes`: what's open or missing. */
+  decision: { title: string; text: string; steps?: boolean; views: Closeup[]; notes: { title: string; text: string }[] };
   start: { text: string; points?: string[]; pics?: Pic[] };
   did: { text: string; methods: string[]; pics: Pic[] };
   result: {
@@ -63,7 +83,12 @@ export interface Project {
 const phone = (name: string, alt: string, caption?: string, long = false): Screen => ({ image: pic(name), alt, caption, device: "phone", long });
 const laptop = (name: string, alt: string, caption?: string): Screen => ({ image: pic(name), alt, caption, device: "laptop" });
 
-// eloop's finished screens, shared by the stage and the tour
+// eloop's screens: the booking screen before, and the finished ones (shared by the stage, the close-ups and the tour)
+const eloopBefore = phone(
+  "eloop/before-booking",
+  "The eloop app before the redesign: a bright turquoise map with a car picked, and a card with its range, its price per minute and a Book vehicle button.",
+  "Before: a car picked on the map. The menu had only Book and Menu.",
+);
 const eloopBooking = phone(
   "eloop/after-booking",
   "The redesigned eloop app: a car picked on the map, with its price per minute and walking time, and a booking card with the range, the address, the payment card and a close button.",
@@ -117,18 +142,49 @@ export const projects: Project[] = [
     id: "eloop",
     name: "eloop",
     kind: "Car sharing · Mobile app",
-    title: "eloop: easier to read, quicker to book",
+    title: "eloop: know which card you’ll pay with before you book",
     summary:
-      "eloop rents out electric cars by the minute through its app. I evaluated the app, found where it slowed people down, and redesigned the screens around what I found.",
-    teaser: "A usability review of a car-sharing app, then a calmer, quicker way to book a car.",
+      "eloop rents out electric cars by the minute through its app. I reviewed the app against usability principles, then redesigned its booking screen, car list and map.",
+    teaser: "A usability review of a car-sharing app, and a booking screen that shows how you’ll pay.",
     theme: { stage: "linear-gradient(150deg, #effcf8 0%, #c8f2e6 55%, #93e2cd 100%)", glow: "#5fd8bd" },
     showcase: [eloopList, eloopBooking, eloopMap],
-    facts: [
-      { label: "My role", value: "UX research, UX/UI redesign" },
-      { label: "Platform", value: "Mobile app" },
-      { label: "Methods", value: "Heuristic evaluation, analytics, wireframes" },
-      { label: "Delivered", value: "Evaluation, wireframes, redesigned screens" },
-    ],
+    brief: {
+      problem: "A car’s card had a “Book vehicle” button, but nothing on it said which payment card you’d use.",
+      role: "UX research, UX/UI redesign",
+      status: "Redesign proposal (prototype)",
+      decision: "Show the payment card right beside the booking button.",
+      evidence: "My heuristic evaluation of the app from February 2024, and the screens before and after.",
+    },
+    decision: {
+      title: "Which card will I pay with?",
+      text: "The old card showed the car, its range and its price, but not how you’d pay. I put the payment card beside the booking button: its last digits, and an arrow to change it. So drivers can check it, or switch it, before they book.",
+      views: [
+        {
+          screen: eloopBefore,
+          alt: "The old booking card for a Tesla Model 3: a range of 241 km, €0.36 per minute, and one wide button, Book vehicle, in white on turquoise. There is no payment method and no way to close the card.",
+          label: "Before",
+          text: "Range, price and one button. Nothing says which card pays.",
+          from: 0.6195,
+          to: 0.881,
+        },
+        {
+          screen: eloopBooking,
+          alt: "The redesigned booking card for a Tesla Model 3: a range of 148 km, the address, an X to close the card, and beside the Book vehicle button a payment card ending in 0000 with an arrow to change it. The payment card is ringed.",
+          label: "After",
+          text: "The payment card sits beside the button, whose text is now dark. An X closes the car’s card.",
+          from: 0.6635,
+          to: 0.9285,
+          ring: [0.045, 0.662, 0.262, 0.215],
+        },
+      ],
+      notes: [
+        {
+          title: "Why the button still says “Book vehicle”",
+          text: "In my evaluation I suggested “Reserve”, because the button only holds the car for a limited time. That’s a proposal: the redesigned screens still say “Book vehicle”.",
+        },
+        { title: "What I’d test next", text: "Whether people notice the payment card before they tap, and whether “Reserve” is clearer to them than “Book vehicle”." },
+      ],
+    },
     start: {
       text: "The app did its job, but it made people work for it. People rarely went past the booking screen, so few of them found eloop’s tokens.",
       points: [
@@ -138,7 +194,6 @@ export const projects: Project[] = [
         "Closing a car’s card meant tapping somewhere outside it.",
       ],
       pics: [
-        { image: pic("eloop/before-booking"), alt: "The eloop app before the redesign: a bright turquoise map with a car picked and a Book vehicle button.", caption: "Before: a car picked on the map. The menu had only Book and Menu.", phone: true },
         { image: pic("eloop/before-list"), alt: "The eloop app before the redesign: the map with a car's booking card, and the list of cars in a dark header.", caption: "Before: the map with a car’s card, and the list of cars." },
       ],
     },
@@ -149,7 +204,7 @@ export const projects: Project[] = [
         {
           image: pic("eloop/heuristic-evaluation"),
           alt: "Julija's heuristic evaluation of the eloop app, dated 2 February 2024: each usability principle with the issues found, a severity from 0 to 4 and a recommendation.",
-          caption: "The heuristic evaluation. One finding: “Book” sounds final, but it only holds the car for a limited time, so I suggested “Reserve”.",
+          caption: "The heuristic evaluation. One finding: “Book” sounds final, but it only holds the car for a limited time, so I suggested “Reserve”. The redesign doesn’t show that change yet.",
           wide: true,
         },
         {
@@ -175,13 +230,13 @@ export const projects: Project[] = [
       ],
     },
     result: {
-      text: "A calmer app that’s easier to read and quicker to use, and still unmistakably eloop.",
+      text: "Calmer screens, still unmistakably eloop: dark text on turquoise, a menu with Search, Trips and Menu, and the payment card in view before you book.",
       screens: [eloopBooking, eloopList, eloopMap],
       changes: [
         { title: "Colours you can read", text: "Dark text instead of white on bright turquoise, still in eloop’s colours." },
         { title: "Trips, one tap away", text: "The menu became Search, Trips and Menu, so past and current trips are always in reach." },
         { title: "Tokens up front", text: "The logo became a shortcut to eloop’s tokens, which people rarely found beyond the booking screen." },
-        { title: "Pay your way", text: "A car’s booking card shows which card you’ll pay with, and changing it is easy." },
+        { title: "Payment in view", text: "A car’s booking card shows which card you’ll pay with, and an arrow to change it." },
         { title: "A clear way out", text: "An X closes a car’s card, instead of tapping somewhere outside it." },
         { title: "Within thumb reach", text: "The navigation button moved to the bottom of the screen, where thumbs are." },
       ],
@@ -191,23 +246,58 @@ export const projects: Project[] = [
     id: "swapy",
     name: "Swapy",
     kind: "Education · Mobile app",
-    title: "Swapy: learn something, teach something",
+    title: "Swapy: from your interests to your first lesson",
     summary:
       "Swapy is a knowledge-exchange app: students and lifelong learners teach each other what they know, for free. I took it from the first interviews to a tested prototype.",
-    teaser: "A learning app where people swap what they know, from the first interviews to a tested prototype.",
+    teaser: "A learning app that turns a few interests and hobbies into lesson suggestions, from the first interviews to a tested prototype.",
     theme: { stage: "linear-gradient(150deg, #f1f6ff 0%, #d9e6ff 50%, #c4efd4 100%)", glow: "#7fa2ff" },
     showcase: [swapy.welcome1, swapy.home, swapy.lessonAbout],
-    facts: [
-      { label: "My role", value: "UX research, UX/UI design" },
-      { label: "Platform", value: "Mobile app, mobile-first" },
-      { label: "Methods", value: "Surveys, interviews, personas, user tests" },
-      { label: "Tools", value: "Figma, Sketch" },
-    ],
+    brief: {
+      problem: "Private tutors are expensive, yet almost everyone knows something that someone else wants to learn.",
+      role: "UX research, UX/UI design",
+      status: "Prototype, tested with users",
+      decision: "Ask what people like when they sign up, and open with lessons based on it.",
+      evidence: "Surveys, interviews, user tests and a prototype. All 15 screens are below.",
+    },
+    decision: {
+      title: "What could I learn here?",
+      text: "When you sign up, Swapy asks for up to five interests, up to five hobbies and what you’re good at. The home screen then opens with lessons based on your skills and hobbies, and each lesson answers the practical questions before you book it.",
+      steps: true,
+      views: [
+        {
+          screen: swapy.interests,
+          alt: "The first step of a Swapy profile: “Please choose from 1 up to 5 interests. Your selections will shape your personalized experience”, above tiles for IT, chemistry, mathematics and geography.",
+          label: "Pick your interests",
+          text: "One to five, and the screen says what they’re for.",
+          from: 0.055,
+          to: 0.735,
+        },
+        {
+          screen: swapy.home,
+          alt: "Swapy’s home screen: tabs for Home, Interests and Hobbies, then “Lessons based on my skills” with two lessons, their ratings and teachers, and “Lessons based on my hobbies” below.",
+          label: "See lessons that fit",
+          text: "Based on your skills and hobbies, each with its rating and teacher.",
+          from: 0.232,
+          to: 0.912,
+        },
+        {
+          screen: swapy.lessonAbout,
+          alt: "A lesson page, Geometry: Shapes and Reasoning: who teaches it, tabs for the curriculum, forum and reviews, a duration of 20 hours, London or online, and what the class is about.",
+          label: "Check one before you book",
+          text: "Who teaches it, how long it takes, where, and what you’ll learn.",
+          from: 0.135,
+          to: 0.815,
+        },
+      ],
+      notes: [
+        { title: "Still an open question", text: "Do one to five interests say enough to suggest a lesson someone would actually book? That’s what I’d test next." },
+      ],
+    },
     start: {
       text: "Private tutors are expensive, and plenty of students can’t afford one. Yet almost everyone knows something that someone else wants to learn. Swapy’s idea: let people swap what they know, whatever their age or background.",
     },
     did: {
-      text: "I asked learners and teachers about their habits and frustrations in surveys and interviews, and turned the answers into personas and user journeys. Then I designed high-fidelity wireframes and an interactive prototype and put it in front of users. Every round of testing made it simpler.",
+      text: "I asked learners and teachers about their habits and frustrations in surveys and interviews, and turned the answers into personas and user journeys. Then I designed high-fidelity wireframes and an interactive prototype in Figma and Sketch, put it in front of users, and changed it over several rounds.",
       methods: ["Surveys", "Interviews", "Personas", "User journeys", "Prototype", "User tests"],
       pics: [
         {
@@ -219,7 +309,7 @@ export const projects: Project[] = [
       ],
     },
     result: {
-      text: "An app that’s easy to start and easy to come back to. Your interests and hobbies shape what you see, every lesson shows who teaches it and what you’ll learn, and forums and reviews make it a community. Here’s the whole way through, from the welcome to a lesson.",
+      text: "Your interests and hobbies shape what you see, every lesson shows who teaches it and what you’ll learn, and forums and reviews let learners help each other. Here’s the whole way through, from the welcome to a lesson.",
       screens: [swapy.welcome1, swapy.welcome2, swapy.welcome3, swapy.login, swapy.interests, swapy.hobbies, swapy.aboutYou, swapy.done, swapy.home, swapy.teaching, swapy.learning, swapy.lessonAbout, swapy.curriculum, swapy.forum, swapy.reviews],
       groups: [
         { label: "Welcome", first: 0 },
@@ -231,8 +321,8 @@ export const projects: Project[] = [
       changes: [
         { title: "Personal from minute one", text: "You pick interests and hobbies when you sign up, and Swapy suggests lessons that fit." },
         { title: "Learning together", text: "Every lesson has a forum for questions and help from other learners." },
-        { title: "Reviews you can trust", text: "Ratings and reviews on every lesson show what you’re signing up for." },
-        { title: "Bite-size", text: "A little information at a time, so nobody feels overwhelmed. Built for the phone first, because people learn on the go." },
+        { title: "Reviews before you book", text: "Ratings and reviews on every lesson show what you’re signing up for." },
+        { title: "Bite-size", text: "A little information at a time, designed for the phone first, because people learn on the go." },
       ],
     },
     learned: "Swapy was a crash course in how people learn. What I learned about educational psychology shaped every screen, from the welcome to the reviews.",
@@ -248,12 +338,22 @@ export const projects: Project[] = [
     teaser: "A platform for business data: dashboards teams can make their own, with security built in.",
     theme: { stage: "radial-gradient(110% 90% at 75% 10%, #5a45c4 0%, #23196f 45%, #0c0a33 100%)", glow: "#8f7bff", dark: true },
     showcase: [votura.overview, votura.reports],
-    facts: [
-      { label: "My role", value: "UX research, product design" },
-      { label: "Platform", value: "Web app" },
-      { label: "Methods", value: "Market analysis, surveys, interviews, user tests" },
-      { label: "Tools", value: "Figma, Sketch" },
-    ],
+    brief: {
+      problem: "The platforms businesses used to collect and analyse data were full of inefficiencies and bottlenecks.",
+      role: "UX research, product design",
+      status: "Prototype, tested with business stakeholders",
+      decision: "Dashboards each team can make their own, with security as part of the interface.",
+      evidence: "Market analysis, surveys, interviews and stakeholder tests.",
+    },
+    decision: {
+      title: "What does my team need to see first?",
+      text: "Customisable dashboards put each team’s most relevant data first, and the security and compliance tools are part of the interface.",
+      views: [
+        { screen: votura.overview, alt: votura.overview.alt, label: "The overview", text: "Purchases, visitors, searches and regions at a glance.", from: 0, to: 1 },
+        { screen: votura.projects, alt: votura.projects.alt, label: "Projects by team", text: "Marketing, sales, finance and customer service, each with its reports.", from: 0, to: 1 },
+      ],
+      notes: [],
+    },
     start: {
       text: "The platforms businesses used to collect and analyse data were full of inefficiencies and bottlenecks, and with business data, security and compliance can’t be an afterthought. Votura needed one platform that slots into existing workflows, grows with the business and keeps the data safe.",
     },
@@ -283,18 +383,49 @@ export const projects: Project[] = [
     id: "eshop",
     name: "Beauty e-shop",
     kind: "E-commerce · Mobile app",
-    title: "A beauty e-shop that’s calm, clear and quick to buy from",
+    title: "Beauty e-shop: can she check what matters to her?",
     summary:
-      "An online beauty shop designed for easy browsing and buying. I designed it from who it’s for to the last screen: simpler navigation and search, a calm look that lets the products shine, and a quick checkout.",
-    teaser: "An online beauty shop where the products are the stars, and checkout is quick.",
+      "An online beauty shop, designed for the phone first. I started from one shopper, Emily, and followed her from the search field to the total in her bag.",
+    teaser: "An online beauty shop designed around one shopper, from the search field to the total in her bag.",
     theme: { stage: "linear-gradient(150deg, #fbf8ef 0%, #e6ecdc 55%, #c6d6b8 100%)", glow: "#9cb886" },
     showcase: [eshop.search, eshop.product, eshop.bag],
-    facts: [
-      { label: "My role", value: "UX/UI design" },
-      { label: "Platform", value: "Mobile-first, responsive" },
-      { label: "Methods", value: "Persona, moodboard, wireframes" },
-      { label: "Tools", value: "Figma, Sketch" },
-    ],
+    brief: {
+      problem: "Emily, the persona, wants cruelty-free and eco-friendly products without having to hunt for them.",
+      role: "UX/UI design",
+      status: "Design concept (prototype)",
+      decision: "Say what a product is with labels, above its name and price.",
+      evidence: "A persona, wireframes and the finished screens, including what they still leave out.",
+    },
+    decision: {
+      title: "Is this product right for me?",
+      text: "On the product page, three labels sit above the name, the rating and the price: Vegan, Vitamin C and Herbal. In the bag, Emily sees what she’ll pay before she pays it.",
+      views: [
+        {
+          screen: eshop.product,
+          alt: "The lower half of a product page: three labels, Vegan, Vitamin C and Herbal (ringed), then Marie Veronique Face Wash, 4.5 stars from 45 reviews, 12.49 €, a quantity and Cart. Nothing says cruelty-free or eco-friendly.",
+          label: "The product page",
+          text: "The labels come first, then the rating, the number of reviews and the price.",
+          from: 0.622,
+          to: 0.99,
+          ring: [0.035, 0.035, 0.93, 0.325],
+        },
+        {
+          screen: eshop.bag,
+          alt: "The lower half of the shopping bag: a promo code field, subtotal 47.89 €, shipping 5.00 €, total 52.89 € (ringed) and Pay.",
+          label: "The bag",
+          text: "Subtotal €47.89, shipping €5.00, total €52.89, right above Pay.",
+          from: 0.597,
+          to: 0.965,
+          ring: [0.03, 0.65, 0.8, 0.135],
+        },
+      ],
+      notes: [
+        {
+          title: "What’s still missing",
+          text: "Nothing in this design says whether a product is cruelty-free or how it affects the environment, and that’s what Emily asked for. I’d add both, as labels on the product page and as filters in the search.",
+        },
+      ],
+    },
     start: {
       text: "Online beauty shopping overwhelms: endless products, busy pages and decision fatigue long before checkout. So I started with the shopper: a busy marketing specialist who loves beauty, shops on her phone, and wants cruelty-free, eco-friendly products without hunting for them.",
       pics: [
@@ -319,8 +450,8 @@ export const projects: Project[] = [
       screens: [eshop.search, eshop.product, eshop.bag],
       changes: [
         { title: "The products are the stars", text: "A monochrome palette and plenty of white space keep the focus on the products." },
-        { title: "Find it fast", text: "Clear categories, simple navigation, and search with filters." },
-        { title: "Decide with confidence", text: "Price, benefits and reviews up front on every product page." },
+        { title: "Search with filters", text: "A search field with a filter button, and results with photos and prices." },
+        { title: "Details before the price", text: "Labels, the rating and the number of reviews on the product page." },
         { title: "Shop anywhere", text: "A responsive layout that works from phone to desktop." },
       ],
     },
@@ -330,18 +461,48 @@ export const projects: Project[] = [
     id: "camera",
     name: "R&D Camera",
     kind: "E-commerce · Mobile app",
-    title: "R&D Camera: the right camera, without the overwhelm",
+    title: "R&D Camera: one shop for a first camera and a fifth",
     summary:
-      "An online camera shop for professional photographers and hobbyists. Too much choice makes people freeze, so I designed a shop that guides them to the right camera in a few steps.",
-    teaser: "A camera shop that guides photographers to the right camera in a few steps.",
+      "An online camera shop for hobbyists and professional photographers. Some want to understand the cameras first, others want the list and the prices, so I gave each a way in.",
+    teaser: "A camera shop with two ways in: one explains the cameras, the other goes straight to the list and the prices.",
     theme: { stage: "radial-gradient(110% 90% at 25% 10%, #9a6544 0%, #4c3024 50%, #22150f 100%)", glow: "#e9a66b", dark: true },
     showcase: [camera.collection, camera.welcome, camera.find],
-    facts: [
-      { label: "My role", value: "UX/UI design" },
-      { label: "Platform", value: "Mobile app, responsive" },
-      { label: "Methods", value: "User research, personas, prototyping" },
-      { label: "Tools", value: "Figma, InVision" },
-    ],
+    brief: {
+      problem: "Camera shops show hundreds of models and specs at once, whether it’s your first camera or your fifth.",
+      role: "UX/UI design",
+      status: "Clickable prototype",
+      decision: "Explain the cameras on one page, and list them with their prices on another.",
+      evidence: "User research, two personas and a clickable prototype.",
+    },
+    decision: {
+      title: "Two photographers, two ways in",
+      text: "The first screen has two buttons: “Learn More” for someone choosing a first camera, and “Shop now” for someone who already knows what they’re after.",
+      views: [
+        {
+          screen: camera.collection,
+          alt: "R&D Camera’s About our cameras page: the Premium Collection, “Elite camera picks for discerning photographers”, and Versatile Shooting Options, “Explore versatile shooting modes for creative photography”.",
+          label: "For a new photographer",
+          text: "About our cameras sorts them into collections and describes each in a sentence, before any model, spec or price.",
+          from: 0.332,
+          to: 0.722,
+        },
+        {
+          screen: camera.find,
+          alt: "R&D Camera’s Find your camera page: three categories, digital, mirrorless and system camera, a sort menu, and the first camera, a Nikon R750, with its price, $1500.00 (ringed), Cart and Buy.",
+          label: "For an experienced buyer",
+          text: "Find your camera has the categories on top and a price on every card, with Cart and Buy beside it.",
+          from: 0.197,
+          to: 0.497,
+          ring: [0.71, 0.826, 0.245, 0.075],
+        },
+      ],
+      notes: [
+        {
+          title: "About the categories",
+          text: "Digital, mirrorless and system overlap: a mirrorless camera is digital, and it’s a system camera too. I’d replace them with types that don’t: compact, mirrorless and DSLR.",
+        },
+      ],
+    },
     start: {
       text: "Camera shops overwhelm: hundreds of models and specs everywhere. My research showed that people wanted quick access to the cameras without feeling overwhelmed, plus the detail they need to decide.",
     },
@@ -353,11 +514,11 @@ export const projects: Project[] = [
       ],
     },
     result: {
-      text: "A clean, warm shop that mirrors the precision of photography: cameras grouped by type, details and prices up front, and fewer steps from “just looking” to “that one”.",
+      text: "A warm, quiet shop: a page that explains the collections, a list with a price on every card, and search and categories on top.",
       screens: [camera.welcome, camera.find, camera.collection],
       changes: [
-        { title: "Guided choice", text: "Cameras grouped into digital, mirrorless and system, so people find theirs without drowning in choice." },
-        { title: "Prices up front", text: "Details and prices right away, so deciding takes fewer steps." },
+        { title: "A list you can narrow down", text: "Search, three categories and a sort menu above the cameras." },
+        { title: "Prices up front", text: "A price on every camera’s card, next to Cart and Buy." },
         { title: "It looks like photography", text: "Quality pictures and a warm palette that match the cameras." },
         { title: "Any screen", text: "It adapts to every device, because people switch screens while they shop." },
       ],
@@ -366,7 +527,32 @@ export const projects: Project[] = [
   },
 ];
 
-/** The project before and after this one (the gallery wraps around). */
+/**
+ * The two examples under "Selected work" on the home page: a product decision next to a design one. Keep
+ * each to 45 words with its title, role and link.
+ *
+ * The product example is a short summary of a role, labelled "Experience", and links to that job in the
+ * CV. Once Julija has a product case study of her own (a project above), put its id in `caseStudy`: the
+ * label becomes "Case study" and the link leads there.
+ */
+export const selected = {
+  product: {
+    /** The company, as it starts in the CV; her job title there comes from the CV too. */
+    company: "SignD",
+    title: "SignD: identity verification",
+    text: "I built SignD’s identity verification flow with product and compliance teams, from a customer’s first click to the final check.",
+    caseStudy: undefined as string | undefined,
+  },
+  design: {
+    project: "eloop",
+    label: "Redesign proposal",
+    title: "eloop: the booking screen",
+    text: "Which card will I pay with? I put the payment method on eloop’s booking screen so drivers could check it before booking.",
+    link: "Compare before and after",
+  },
+};
+
+/** The projects before and after this one (the last leads on to the first). */
 export const neighbours = (id: string) => {
   const i = projects.findIndex((p) => p.id === id);
   const n = projects.length;

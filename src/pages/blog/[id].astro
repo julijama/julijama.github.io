@@ -1,19 +1,22 @@
 ---
-// One blog post (/blog/<post>/). From the top: back to all posts, its topics, title and summary, who
-// wrote it and when, the share buttons, the cover picture, then the post with a table of contents
-// beside it (when it has three headings or more), sharing again, who Julija is, the comments, and
-// three more posts to read. A line along the top of the window shows how far through it you are.
+// One blog post (/blog/<post>/). From the top: its title and summary, who wrote it and when, the cover
+// picture, then the post with a table of contents beside it (when it has three headings or more). After
+// it: a project from her work that shows the same idea (`related` in the post), the share buttons, one
+// sentence about Julija, the comments, and three more posts to read. "All posts" and the topics show
+// once there's more than one post and the topics sort them. A line along the top of the window shows how
+// far through it you are.
 import { Image } from "astro:assets";
 import { render } from "astro:content";
 import Base from "../../layouts/Base.astro";
-import CtaBand from "../../components/CtaBand.astro";
 import Icon from "../../components/Icon.astro";
 import Avatar from "../../components/about/Avatar.astro";
 import PostCard from "../../components/blog/PostCard.astro";
 import ShareButtons from "../../components/blog/ShareButtons.astro";
 import Comments from "../../components/blog/Comments.astro";
-import { formatDate, getPosts, isoDate, postUrl, readingMinutes, relatedPosts, topicUrl, type Post } from "../../lib/blog";
-import { BADGE, SITE, TAG, pageTitle } from "../../site";
+import Showcase from "../../components/work/Showcase.astro";
+import { projects } from "../../data/work";
+import { formatDate, getPosts, isoDate, postUrl, readingMinutes, relatedPosts, topicUrl, topicsSeparate, type Post } from "../../lib/blog";
+import { BADGE, LINK, SITE, pageTitle } from "../../site";
 
 export async function getStaticPaths() {
   const posts = await getPosts();
@@ -30,6 +33,10 @@ const og = `${postUrl(post)}og.png`;
 const minutes = readingMinutes(post);
 const toc = headings.filter((h) => h.depth === 2 || h.depth === 3);
 const showToc = toc.length >= 3;
+const separate = topicsSeparate(posts);
+// the project that shows the post's idea at work
+const project = projects.find((p) => p.id === post.data.related);
+if (post.data.related && !project) console.warn(`[blog] "${title}" links to a project called "${post.data.related}", which isn't in src/data/work.ts.`);
 // more to read: posts on the same topics first, then the newest
 const more = [...new Set([...relatedPosts(post, posts, 3), ...posts.filter((p) => p.id !== post.id)])].slice(0, 3);
 
@@ -68,19 +75,27 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
   </div>
 
   <article aria-labelledby="post-title">
-    {/* ── The top: title, who and when, share ───────────────────────────── */}
+    {/* ── The top: title, who and when ──────────────────────────────────── */}
     <header class="mx-auto max-w-6xl px-6 pt-4 md:pt-8">
       <div class="max-w-[46rem]">
-        <div class="flex flex-wrap items-center gap-3">
-          <a href="/blog/" class={pill} data-back><Icon name="arrow-left" class="size-4" stroke={2.6} /> All posts</a>
-          {draft && <span class={BADGE}>Draft · only on your computer</span>}
-        </div>
         {
-          tags.length > 0 && (
-            <ul class="mt-9 flex flex-wrap gap-2" role="list" aria-label="Topics">
+          (posts.length > 1 || draft) && (
+            <div class="mb-7 flex flex-wrap items-center gap-3">
+              {posts.length > 1 && (
+                <a href="/blog/" class={pill} data-back>
+                  <Icon name="arrow-left" class="size-4" stroke={2.6} /> All posts
+                </a>
+              )}
+              {draft && <span class={BADGE}>Draft · only on your computer</span>}
+            </div>
+          )
+        }
+        {
+          separate && tags.length > 0 && (
+            <ul class="mb-3 flex flex-wrap gap-x-4 gap-y-1" role="list" aria-label="Topics">
               {tags.map((t) => (
                 <li>
-                  <a href={topicUrl(t)} class:list={[TAG, "transition hover:bg-primary hover:text-primary-foreground"]}>
+                  <a href={topicUrl(t)} class={LINK}>
                     {t}
                   </a>
                 </li>
@@ -88,29 +103,24 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
             </ul>
           )
         }
-        <h1 id="post-title" class="mt-5 font-display text-[clamp(2.25rem,1.55rem+2.7vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.025em] text-balance">{title}</h1>
+        <h1 id="post-title" class="font-display text-[clamp(2.25rem,1.55rem+2.7vw,3.75rem)] leading-[1.04] font-bold tracking-[-0.025em] text-balance">{title}</h1>
         <p class="lead mt-6">{description}</p>
-        <div class="mt-8 flex flex-wrap items-center justify-between gap-x-8 gap-y-5 border-y border-line py-5">
-          <div class="flex items-center gap-3.5">
-            <a href="/about/" class="shrink-0 rounded-full" tabindex="-1" aria-hidden="true">
-              <Avatar class="size-12 rounded-full bg-primary-soft" />
-            </a>
-            <div class="leading-snug">
-              <p class="font-semibold"><a href="/about/" class="hover:text-primary">{SITE.name}</a></p>
-              <p class="text-sm text-muted-foreground">
-                <time datetime={isoDate(date)}>{formatDate(date)}</time> · {minutes} min read
-                {
-                  updated && (
-                    <>
-                      {" "}
-                      · Updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
-                    </>
-                  )
-                }
-              </p>
-            </div>
+        <div class="mt-7 flex items-center gap-3.5 border-t border-line pt-5">
+          <a href="/about/" class="shrink-0 rounded-full" tabindex="-1" aria-hidden="true">
+            <Avatar class="size-12 rounded-full bg-primary-soft" />
+          </a>
+          <div class="leading-snug">
+            <p class="font-semibold"><a href="/about/" class="hover:text-primary">{SITE.name}</a></p>
+            <p class="text-sm text-muted-foreground">
+              <time datetime={isoDate(date)}>{formatDate(date)}</time>, {minutes} min read{
+                updated && (
+                  <>
+                    , updated <time datetime={isoDate(updated)}>{formatDate(updated)}</time>
+                  </>
+                )
+              }
+            </p>
           </div>
-          <ShareButtons url={url} title={title} description={description} />
         </div>
       </div>
     </header>
@@ -132,7 +142,7 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
     }
 
     {/* ── The post, with its table of contents ─────────────────────────── */}
-    <div class:list={["mx-auto max-w-6xl px-6 pt-10 pb-20 md:pt-14", showToc && "lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-16"]}>
+    <div class:list={["mx-auto max-w-6xl px-6 pt-8 pb-16 md:pt-10 md:pb-20", showToc && "lg:grid lg:grid-cols-[minmax(0,46rem)_minmax(0,1fr)] lg:gap-16"]}>
       <div class="min-w-0">
         {
           showToc && (
@@ -158,31 +168,36 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
           <Content />
         </div>
 
-        <div class="mt-16 max-w-[46rem] space-y-8">
-          {/* share again, at the end */}
-          <section aria-labelledby="share-title" class="rounded-[1.75rem] border border-line bg-card p-6 shadow-soft sm:p-8">
+        <div class="mt-14 max-w-[46rem] space-y-12">
+          {/* the idea at work, in one of her projects */}
+          {
+            project && (
+              <section aria-labelledby="project-title" class="grid items-center gap-6 rounded-[1.75rem] border border-line bg-card p-5 sm:grid-cols-[13rem_1fr] sm:p-6">
+                <Showcase project={project} size="card" class="aspect-[16/10] rounded-2xl" />
+                <div>
+                  <h2 id="project-title" class="font-display text-[1.375rem] leading-tight font-bold text-balance">{project.title}</h2>
+                  <p class="mt-2 text-foreground/80">{project.teaser}</p>
+                  <p class="mt-3">
+                    <a href={`/work/${project.id}/`} class={LINK}>
+                      See the project
+                    </a>
+                  </p>
+                </div>
+              </section>
+            )
+          }
+
+          <section aria-labelledby="share-title">
             <h2 id="share-title" class="font-display text-[1.375rem] leading-tight font-bold">Found it useful? Pass it on.</h2>
-            <ShareButtons url={url} title={title} description={description} variant="labels" class="mt-5" />
+            <ShareButtons url={url} title={title} description={description} class="mt-4" />
           </section>
 
-          {/* who wrote it */}
-          <aside aria-label="About the author" class="flex flex-col gap-5 rounded-[1.75rem] bg-primary-soft p-6 sm:flex-row sm:items-center sm:p-8">
-            <Avatar class="size-20 shrink-0 rounded-full bg-card" />
-            <div>
-              <p class="text-xs font-bold tracking-[0.12em] text-primary uppercase">Written by</p>
-              <p class="mt-1 font-display text-2xl leading-tight font-bold">{SITE.name}</p>
-              <p class="mt-2 text-[1.0625rem] leading-relaxed text-foreground/80">
-                Product manager and product designer. I find out what’s worth building, design it so people get it on the first try, and see it all the way to
-                launch.
-              </p>
-              <p class="mt-4 flex flex-wrap gap-x-6 gap-y-2 font-semibold text-primary">
-                <a href="/about/" class="hover:text-primary-hover">About me</a>
-                <a href="/work/" class="hover:text-primary-hover">My work</a>
-                <a href={SITE.linkedin} target="_blank" rel="noreferrer" class="hover:text-primary-hover">
-                  LinkedIn <span aria-hidden="true">↗</span>
-                </a>
-              </p>
-            </div>
+          {/* who wrote it, in one sentence */}
+          <aside aria-label="About the author" class="flex items-center gap-4 border-y border-line py-5">
+            <Avatar class="size-14 shrink-0 rounded-full bg-primary-soft" />
+            <p>
+              <a href="/about/" class={LINK}>{SITE.name}</a> is a senior product manager and product designer who works on products in fintech, digital identity and energy.
+            </p>
           </aside>
 
           <Comments title={title} id={post.id} url={url} draft={draft} />
@@ -193,9 +208,7 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
         showToc && (
           <aside class="hidden lg:block" aria-labelledby="toc-title">
             <nav class="sticky top-10" aria-labelledby="toc-title">
-              <p id="toc-title" class="flex items-center gap-2 text-xs font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                <Icon name="list" class="size-4" stroke={2.4} /> On this page
-              </p>
+              <p id="toc-title" class="font-semibold">On this page</p>
               <ol class="mt-4 space-y-1 border-l-2 border-line" role="list">
                 {toc.map((h) => (
                   <li>
@@ -212,7 +225,7 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
                   </li>
                 ))}
               </ol>
-              <a href="#top" class="mt-6 inline-flex items-center gap-2 pl-4 text-sm font-semibold text-primary hover:text-primary-hover">
+              <a href="#top" class="mt-5 inline-flex min-h-8 items-center gap-2 pl-4 text-sm font-semibold text-primary hover:text-primary-hover">
                 <Icon name="arrow-up" class="size-4" stroke={2.4} /> Back to the top
               </a>
             </nav>
@@ -228,9 +241,7 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
         <div class="mx-auto max-w-6xl px-6 py-16 md:py-20">
           <div class="flex flex-wrap items-end justify-between gap-4">
             <h2 id="more-title" class="heading-3 text-[1.75rem]">Keep reading</h2>
-            <a href="/blog/" class="inline-flex items-center gap-2 font-semibold text-primary hover:text-primary-hover">
-              All posts <Icon name="arrow-right" class="size-4" stroke={2.4} />
-            </a>
+            <a href="/blog/" class={LINK}>All posts</a>
           </div>
           <ul class="mt-8 grid gap-6 md:grid-cols-2 lg:grid-cols-3 lg:gap-8" role="list">
             {more.map((p, i) => (
@@ -244,12 +255,6 @@ const pill = "inline-flex items-center gap-2 rounded-full border border-line bg-
     )
   }
 
-  <CtaBand
-    title="Want this kind of thinking on your team?"
-    text="I find out what’s worth building, design it so people get it on the first try, and see it through to launch."
-    linkedin
-    dog={{ line: "Want to see it in practice?", href: "/work/", link: "See the case studies →" }}
-  />
 </Base>
 
 <script>

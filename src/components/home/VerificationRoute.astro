@@ -1,0 +1,49 @@
+---
+// The picture beside SignD on the home page: the route of an identity verification, in the words of
+// Julija's CV ("from first click to verified customer: identity checks, KYC, KYB, AML and PEP
+// screening"). A diagram, not a screen of SignD's product. It scales with its box (container units).
+import Icon from "../Icon.astro";
+
+interface Props {
+  class?: string;
+}
+
+const { class: className } = Astro.props;
+const stop = "absolute -translate-1/2 rounded-full bg-card px-[3cqw] py-[1.5cqw] font-semibold whitespace-nowrap shadow-soft";
+---
+
+<div
+  role="img"
+  aria-label="The verification route, from first click to verified customer: identity checks, KYC, KYB, AML and PEP screening."
+  class:list={["route relative overflow-hidden rounded-[1.75rem] bg-primary-soft leading-none", className]}
+>
+  <div class="absolute inset-0 text-[max(0.75rem,2.9cqw)]">
+  <svg viewBox="0 0 100 56" preserveAspectRatio="none" aria-hidden="true" class="absolute inset-0 size-full" fill="none">
+    <path
+      d="M12 13H81a7.5 7.5 0 0 1 0 15H19a7.5 7.5 0 0 0 0 15H82"
+      stroke="var(--primary)"
+      stroke-width="3"
+      stroke-linecap="round"
+      vector-effect="non-scaling-stroke"></path>
+  </svg>
+  <span class={`${stop} top-[23.2%] left-[21%] flex items-center gap-[1.6cqw] pl-[1.4cqw]`}>
+    <span class="grid size-[6cqw] place-items-center rounded-full bg-primary text-primary-foreground"><Icon name="cursor" class="size-[3.4cqw]" stroke={2.4} /></span>
+    First click
+  </span>
+  <span class={`${stop} top-[23.2%] left-[64%]`}>Identity checks</span>
+  <span class={`${stop} top-1/2 left-[73%]`}>KYC</span>
+  <span class={`${stop} top-1/2 left-1/2`}>KYB</span>
+  <span class={`${stop} top-1/2 left-[27%]`}>AML</span>
+  <span class={`${stop} top-[76.8%] left-[25%]`}>PEP screening</span>
+  <span class="absolute top-[76.8%] left-[70%] flex -translate-1/2 items-center gap-[1.6cqw] rounded-full bg-secondary py-[1.5cqw] pr-[3cqw] pl-[1.4cqw] font-bold whitespace-nowrap shadow-soft">
+    <span class="grid size-[6cqw] place-items-center rounded-full bg-primary text-primary-foreground"><Icon name="check" class="size-[3.4cqw]" stroke={3} /></span>
+    Verified customer
+  </span>
+  </div>
+</div>
+
+<style>
+  .route {
+    container-type: inline-size;
+  }
+</style>

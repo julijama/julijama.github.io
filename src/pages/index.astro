@@ -1,343 +1,124 @@
 ---
+// Home, in four short sections: who Julija is, two examples of her work (a product decision next to a
+// design one), her latest article, and how to reach her. It stays under 300 words and three screens at
+// 1363 × 936 (docs/pages.md), so something new here replaces something else.
 import Base from "../layouts/Base.astro";
-import Section from "../components/Section.astro";
-import CtaBand from "../components/CtaBand.astro";
-import Icon from "../components/Icon.astro";
-import ServiceHero from "../components/home/ServiceHero.astro";
-import Services from "../components/home/Services.astro";
-import ProblemPicker from "../components/home/ProblemPicker.astro";
-import Process from "../components/home/Process.astro";
-import FaqDog from "../components/home/FaqDog.astro";
-import Vignette from "../components/home/Vignette.astro";
-import { CARD, CHIP, ICON_TILE, pageTitle, mailto } from "../site";
+import JulijaFigure from "../components/JulijaFigure.astro";
+import Dachshund from "../components/Dachshund.astro";
+import ContactBand from "../components/ContactBand.astro";
+import VerificationRoute from "../components/home/VerificationRoute.astro";
+import Closeup from "../components/work/Closeup.astro";
+import { projects, selected } from "../data/work";
+import { formatDate, getPosts, isoDate, postUrl, readingMinutes } from "../lib/blog";
+import { cvEntry } from "../lib/cv";
+import { BUTTON, LINK, SITE, pageTitle } from "../site";
 
-// What Julija sells: three services, the tasks teams ask her for most (more behind "Show more"), and
-// what they get. The lists are the common requests, not all she does: visitors can add their own.
-const services = [
+const { product, design } = selected;
+const job = await cvEntry(product.company);
+const project = projects.find((p) => p.id === design.project)!;
+const examples = [
   {
-    icon: "route" as const,
-    title: "Product management",
-    promise: "Build what’s worth building.",
-    text: "I find out what your users and your business need, decide what to build first, and keep everyone moving in one direction, before and after launch.",
-    tasks: ["Product strategy and vision", "Deciding what to build first (MVP)", "User and market research", "Roadmaps tied to your goals", "Backlog, user stories, acceptance criteria", "Measuring what works after launch"],
-    more: ["Finding where AI really helps your product", "Product owner for your Scrum team", "Goals and numbers everyone can see", "Analytics, dashboards and A/B tests", "Specs and API requirements"],
-    own: "e.g. a launch plan",
-    get: ["Roadmap", "Prioritised backlog", "Clear specs"],
+    ...(product.caseStudy
+      ? { label: "Case study", href: `/work/${product.caseStudy}/`, link: "Read the case study" }
+      : { label: "Experience", href: job.href, link: "See the role in my CV" }),
+    title: product.title,
+    role: job.title,
+    text: product.text,
   },
-  {
-    icon: "pen" as const,
-    title: "Product design",
-    promise: "Make it easy to use.",
-    text: "I learn how people use your product, design flows and screens they understand on the first try, and test them before your developers build them.",
-    tasks: ["User interviews and usability tests", "A UX review of your product", "User flows and wireframes", "Clickable prototypes", "UI design that fits your brand", "Designs developers can build from"],
-    more: ["Onboarding and sign-up flows", "Personas and user journeys", "Design systems and components", "Dashboards and data-heavy screens"],
-    own: "e.g. a new checkout",
-    get: ["Clickable prototype", "Final UI designs", "Test findings"],
-  },
-  {
-    icon: "browser" as const,
-    title: "Websites & landing pages",
-    promise: "Win people at first sight.",
-    text: "Your website is where people decide whether to try you. I plan it around your visitors, design it and build it, so it brings you customers.",
-    tasks: ["Landing pages for products and campaigns", "Company websites", "Personal sites and portfolios", "Page structure and text", "Design for phone, tablet and desktop", "Built in Webflow or code, on your domain"],
-    more: ["A redesign of your current site", "A site you can update yourself", "Contact and sign-up forms", "Analytics to see what visitors do"],
-    own: "e.g. a page for an event",
-    get: ["Designed pages", "A working website", "Your own domain"],
-  },
+  { label: design.label, href: `/work/${project.id}/#decision`, link: design.link, title: design.title, role: project.brief.role, text: design.text },
 ];
-
-// "Pick your problem": problems teams in almost any industry run into, each told as a short story:
-// what's usually behind it, how Julija would solve it, and why she can (only facts from her About page
-// and case studies). Try, stay and leave are in the hero, so these are the other everyday ones.
-const situations = [
-  {
-    quote: "We have more ideas than time.",
-    service: "Product management",
-    headline: "Let’s find the one that pays off first.",
-    story:
-      "Every idea sounds urgent in the meeting where it comes up. The trouble is rarely too few ideas; it’s having no fair way to choose. So before anyone builds, we find out which one your users and your business actually need.",
-    how: [
-      "Talk to your users and read your data, to see which problems really hurt.",
-      "Weigh each idea by its value and its effort, and test the riskiest guess cheaply first.",
-      "Turn the winner into an MVP and a roadmap the whole team agrees on.",
-    ],
-    why: "I run the user interviews and read the data myself, with SQL and analytics tools, so the order rests on facts, not on who argues loudest.",
-  },
-  {
-    quote: "Customers keep asking how it works.",
-    service: "Product design",
-    headline: "If it needs a manual, it needs a redesign.",
-    story:
-      "Every “how do I…?” email is a screen that didn’t explain itself. People don’t read instructions; they guess. When the guess fails, they write to support, or they quietly leave.",
-    how: [
-      "Go through the product step by step and rate every issue, from cosmetic to blocking.",
-      "Watch real people use it, to see exactly where they hesitate.",
-      "Redesign those steps with clearer flows and words, and test the fix before it’s built.",
-    ],
-    why: "It’s how I reviewed the eloop car-sharing app: every issue checked against proven usability principles, rated, and given a fix. And I test designs with real users before anyone builds them.",
-  },
-  {
-    quote: "We ship a lot, but nothing changes.",
-    service: "Product management",
-    headline: "Let’s build less, and build what matters.",
-    story:
-      "A busy team isn’t the same as a team that moves the numbers. When every release is done but nothing gets better, the work isn’t tied to a goal anyone measures.",
-    how: [
-      "Agree on one or two goals you can measure, like sign-ups completed or support emails a week.",
-      "Tie every feature on the roadmap to a goal, and cut the ones that serve none.",
-      "Measure each release, keep what works and learn from what doesn’t.",
-    ],
-    why: "I set up the measuring as well as the plan. Analytics, dashboards and A/B tests are part of my toolkit, so we see what each release changed instead of guessing.",
-  },
-  {
-    quote: "Business and developers talk past each other.",
-    service: "Product management",
-    headline: "I speak both languages.",
-    story:
-      "Business asks for “something simple”, developers ask “what happens if…?”, and weeks later both are surprised by what got built. The gap is almost always in what was written down.",
-    how: [
-      "Turn business wishes into user stories with clear acceptance criteria.",
-      "Show it as a clickable prototype, so everyone reacts to the same screen.",
-      "Stay close to the team while they build, and answer questions before they turn into delays.",
-    ],
-    why: "I studied economics and finance, I’m a Certified Scrum Product Owner, and I know enough code, from APIs to JavaScript, to talk to engineers on their terms.",
-  },
-  {
-    quote: "It works, but it looks outdated.",
-    service: "Product design",
-    headline: "A fresh look, without starting over.",
-    story:
-      "People decide in seconds whether a product feels trustworthy. An old look makes even a solid product feel risky, and a full rebuild feels like too much. It doesn’t have to be one or the other.",
-    how: [
-      "Go through the screens with you and keep what works, so nobody has to relearn your product.",
-      "Design a clean, consistent look: type, colour and icons that fit your brand.",
-      "Roll it out screen by screen, with components your developers can reuse.",
-    ],
-    why: "My design work spans shopping apps and business dashboards, and it sharpened my eye for typography, icons and visual hierarchy.",
-  },
-  {
-    quote: "Our website doesn’t bring in customers.",
-    service: "Websites",
-    headline: "Let’s make it clear in five seconds.",
-    story:
-      "Most visitors decide in a few seconds whether to stay. If the first screen doesn’t say what you do and who it’s for, they leave before they ever see your best part.",
-    how: [
-      "Find out who your visitors are and what they need to hear first.",
-      "Plan the pages and the words around that, with one clear next step on each page.",
-      "Design and build it for every screen, live on your domain and easy for you to update.",
-    ],
-    why: "A website is a product too. I plan it like a product manager, design it like a designer and build it myself, in Webflow or in code.",
-  },
-];
-
-// Why a product manager who also designs.
-const reasons = [
-  {
-    vignette: "insight" as const,
-    title: "Less guessing",
-    promise: "You build the right thing first.",
-    text: "I start with your users and your data, not opinions. Interviews, analytics and quick tests show what’s worth building before anyone writes code.",
-  },
-  {
-    vignette: "flow" as const,
-    title: "Less friction",
-    promise: "People get it on the first try.",
-    text: "I turn complicated flows into screens people understand, then test them with real users before launch.",
-  },
-  {
-    vignette: "ship" as const,
-    title: "Less waiting",
-    promise: "It actually ships.",
-    text: "I write clear requirements, speak engineer and keep business, design and tech moving in one direction, all the way to launch.",
-  },
-];
-
-// Three ways to work together: in the team, one project, or a website from start to finish.
-const ways = [
-  {
-    icon: "briefcase" as const,
-    title: "In your team",
-    tag: "Full-time",
-    text: "For companies that need a product manager, product owner or product designer for the long run.",
-    examples: ["Own the roadmap", "Run discovery", "Design with your developers"],
-    cta: "Talk about a role",
-  },
-  {
-    icon: "target" as const,
-    title: "One project",
-    tag: "Freelance",
-    text: "A clear goal and an end date, for teams that need a push on one problem.",
-    examples: ["Discovery sprint", "UX review", "MVP design", "Interim product owner"],
-    cta: "Talk about a project",
-  },
-  {
-    icon: "browser" as const,
-    title: "Your website",
-    tag: "Start to finish",
-    text: "Planned around your visitors, then designed and built by one person, from the first sketch to the day it goes live.",
-    examples: ["Landing page", "Company site", "Personal site", "Portfolio"],
-    cta: "Talk about a website",
-  },
-];
-
-// The same four steps, for a product and for a website.
-const process = [
-  {
-    tab: "A product",
-    label: "For a product",
-    steps: [
-      { title: "Listen", text: "Your users, your data, your business and its limits." },
-      { title: "Shape", text: "One problem and one plan everyone agrees on." },
-      { title: "Design & test", text: "Prototypes in front of real users, early." },
-      { title: "Ship & learn", text: "Clear specs, a smooth launch, then we measure." },
-    ],
-  },
-  {
-    tab: "A website",
-    label: "For a website",
-    steps: [
-      { title: "Listen", text: "Your goals, your visitors and what the site has to do." },
-      { title: "Shape", text: "The pages, their order and the words on them." },
-      { title: "Design & test", text: "The look, on phone and desktop, shaped by your feedback." },
-      { title: "Ship & learn", text: "Built, live on your domain and easy to keep up to date." },
-    ],
-  },
-];
-
-// The questions people ask before they hire a product person or a web designer: five at most.
-const faqs: { q: string; a: string; link?: { href: string; text: string } }[] = [
-  { q: "How much does it cost?", a: "It depends on the size of the job. After a short call, you get a clear proposal with the price, so there are no surprises." },
-  { q: "How long does it take?", a: "A landing page is quicker than a new product. Before we start, you get a timeline with clear steps, so you always know what’s next." },
-  { q: "We’re not sure what we need. Can you still help?", a: "Yes, that’s often the best place to start. Tell me what’s going on, and I’ll suggest a small first step, like a short discovery or a UX review." },
-  { q: "Will you work with our team?", a: "Yes. I join your designers and developers in their tools and routines, and I write specs they can build from without guessing." },
-  { q: "Can you build the website, or only design it?", a: "Both. I design it, build it and put it live on your domain. If you’d like to change the text and pictures yourself later, I’ll set it up so you can." },
-];
+// the redesigned screen: the last close-up of the project's decision
+const view = project.decision.views.at(-1)!;
+const [post] = await getPosts();
 ---
 
 <Base
   title={pageTitle()}
-  description="Julija Martinkutė, product manager and product designer, curious about what makes people try a product, stay or leave: she figures out what’s worth building, brings it to life and makes it better long after launch, from apps to websites."
-  ogDescription="Products worth staying for: product management, product design and websites."
+  description="Julija Martinkutė is a senior product manager and product designer in Vienna. She works on products in fintech, digital identity and energy."
 >
-  <ServiceHero />
-
-  {/* ── What I can do for you ────────────────────────────────────────── */}
-  <Section
-    id="services"
-    tone="white"
-    eyebrow="What I can do for you"
-    title="One task, or the whole product."
-    lead="These are the things teams ask me for most, from the first idea to long after launch. Tick what you need. Not on the list? Add your own: these are the most common requests, not the only ones. Send me your list, and I’ll reply with a plan for exactly that."
-  >
-    <Services services={services} />
-  </Section>
-
-  {/* ── Pick your problem ────────────────────────────────────────────── */}
-  <Section id="problems" eyebrow="Sound familiar?" title="Pick your problem. See what I’d do." lead="The problems teams run into, in almost every industry. Pick yours.">
-    <ProblemPicker situations={situations} />
-  </Section>
-
-  {/* ── Why one person ───────────────────────────────────────────────── */}
-  <Section
-    id="why"
-    tone="white"
-    eyebrow="Why a PM who designs"
-    title="Less guessing. Less friction. Less waiting."
-    lead="That’s what teams hire a product manager and a designer for. With me you get both in one person: nothing gets lost between them, and you sit through half the meetings."
-  >
-    <div class="grid gap-6 md:grid-cols-3">
-      {
-        reasons.map((r) => (
-          <article class={`${CARD} flex flex-col bg-background p-5 transition duration-200 hover:-translate-y-1 hover:shadow-lift`}>
-            <Vignette name={r.vignette} />
-            <div class="px-1 pt-6 pb-1">
-              <h3 class="heading-3">{r.title}</h3>
-              <p class="mt-1 font-semibold text-primary">{r.promise}</p>
-              <p class="copy mt-3">{r.text}</p>
-            </div>
-          </article>
-        ))
-      }
+  {/* ── Introduction ─────────────────────────────────────────────────── */}
+  <section aria-labelledby="home-title" class="mx-auto grid max-w-6xl gap-x-8 px-6 lg:grid-cols-[1fr_22rem]">
+    <div class="pt-3 pb-8 lg:self-center lg:pt-6 lg:pb-14">
+      <p class="font-display text-2xl leading-tight font-bold tracking-[-0.015em] sm:text-[1.75rem]">{SITE.name}</p>
+      <p class="mt-1 font-semibold text-primary sm:text-lg">{SITE.role}</p>
+      <h1 id="home-title" class="mt-5 font-display text-[clamp(2.25rem,1.3rem+3.9vw,3.625rem)] leading-[1.05] font-bold tracking-[-0.025em] text-balance lg:mt-7">
+        <span class="block">I came for the roadmaps.</span> <span class="block">I stayed for the <span class="marker">pixels.</span></span>
+      </h1>
+      <p class="lead mt-5 max-w-[37rem]">
+        I work on products in fintech, digital identity and energy. I’m as interested in whether we need a feature as I am in what its button should say.
+      </p>
+      <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
+        <a href="#work" class={BUTTON.primary}>View my work</a>
+        <a href="/cv/" class={LINK}>View CV</a>
+      </div>
     </div>
-  </Section>
-
-  {/* ── How we can work ──────────────────────────────────────────────── */}
-  <Section
-    id="how"
-    eyebrow="Working together"
-    title="Three ways to work with me"
-    lead="I can join your team, take on one project, or build your website. Same care, same four steps."
-  >
-    <div class="grid gap-6 lg:grid-cols-3">
-      {
-        ways.map((w) => (
-          <article class={`${CARD} group flex flex-col p-6 transition duration-200 hover:-translate-y-1 hover:shadow-lift md:p-7`}>
-            <div class="flex items-center justify-between gap-4">
-              <span class={ICON_TILE}>
-                <Icon name={w.icon} class="size-6" />
-              </span>
-              <span class="rounded-full bg-muted px-3 py-1 text-sm font-semibold text-muted-foreground">{w.tag}</span>
-            </div>
-            <h3 class="heading-3 mt-6 text-2xl">{w.title}</h3>
-            <p class="copy mt-2">{w.text}</p>
-            <ul class="mt-5 flex flex-wrap gap-2">
-              {w.examples.map((e) => (
-                <li class={CHIP}>{e}</li>
-              ))}
-            </ul>
-            <a href={mailto(w.cta.replace("Talk about", "About"))} class="mt-auto inline-flex items-center gap-2 pt-7 font-semibold text-primary hover:text-primary-hover">
-              {w.cta} <Icon name="arrow-right" class="size-4 transition group-hover:translate-x-1" stroke={2.4} />
-            </a>
-          </article>
-        ))
-      }
+    {/* Julija and her dachshund stand on the edge of the next section */}
+    <div
+      role="img"
+      aria-label="Illustration of Julija in a burgundy blazer over a white shirt, smiling, with her dachshund in a matching pullover at her feet."
+      class="relative ml-[calc(50%-5.5rem)] aspect-[320/520] h-64 self-end sm:h-80 lg:ml-auto lg:h-[30.5rem]"
+    >
+      <JulijaFigure pose="hero" class="size-full" />
+      {/* at a real dachshund's size next to a person: his head comes up to her knee */}
+      <Dachshund pose="wag" class="absolute bottom-0 left-[-17%] w-[40%]" sizes="(min-width: 1024px) 120px, 64px" eager />
     </div>
+  </section>
 
-    <Process kinds={process} />
-  </Section>
-
-  {/* ── Questions ────────────────────────────────────────────────────── */}
-  <Section id="faq" tone="white" split eyebrow="Questions" title="Questions people ask me" lead="Can’t find yours? Email me. I answer every one.">
-    <FaqDog slot="head" />
-    <div class="flex flex-col gap-3" data-faq>
-      {
-        faqs.map((f) => (
-          <details class={`${CARD} group bg-background shadow-none open:bg-card open:shadow-soft`}>
-            <summary class="flex cursor-pointer list-none items-center gap-4 rounded-3xl px-5 py-4 font-semibold [&::-webkit-details-marker]:hidden">
-              {f.q}
-              <span aria-hidden="true" class="ml-auto grid size-8 shrink-0 place-items-center rounded-full bg-primary-soft text-primary transition group-open:rotate-45">
-                <Icon name="plus" class="size-4" stroke={2.4} />
-              </span>
-            </summary>
-            <p class="copy px-5 pb-5">
-              {f.a}
-              {f.link && (
-                <>
-                  {" "}
-                  <a href={f.link.href} class="font-semibold text-primary underline decoration-2 underline-offset-4 hover:text-primary-hover">
-                    {f.link.text} →
-                  </a>
-                </>
+  {/* ── Selected work ────────────────────────────────────────────────── */}
+  <section id="work" aria-labelledby="work-title" class="scroll-mt-0 border-t border-line bg-card">
+    {/* links to sections this page used to have (until December 2026) land on the ones that replaced them */}
+    {["services", "problems", "why", "how"].map((id) => <span id={id} aria-hidden="true" class="absolute" />)}
+    <div class="mx-auto max-w-6xl px-6 py-10 md:py-12">
+      <h2 id="work-title" class="heading-2">Selected work</h2>
+      <div class="mt-6 grid gap-x-10 gap-y-12 md:grid-cols-2">
+        {
+          examples.map((e, i) => (
+            <article class="flex flex-col">
+              <h3 class="font-display text-2xl leading-tight font-bold tracking-[-0.015em]">{e.title}</h3>
+              <p class="mt-2.5 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-[0.9375rem] text-muted-foreground">
+                <span class="rounded-full bg-primary-soft px-3 py-0.5 font-semibold text-primary">{e.label}</span>
+                <span set:html={e.role} />
+              </p>
+              <p class="mt-2.5 leading-relaxed">{e.text}</p>
+              <p class="mt-2.5 mb-6">
+                <a href={e.href} class={LINK}>
+                  {e.link}
+                </a>
+              </p>
+              {i === 0 ? (
+                <VerificationRoute class="aspect-[1.62] md:aspect-auto md:grow" />
+              ) : (
+                <Closeup view={view} stage={project.theme.stage} sizes="(min-width: 1152px) 480px, (min-width: 768px) 42vw, 85vw" class="mt-auto" />
               )}
-            </p>
-          </details>
-        ))
-      }
+            </article>
+          ))
+        }
+      </div>
+      <p class="mt-9"><a href="/work/" class={BUTTON.plain}>All work</a></p>
     </div>
-  </Section>
+  </section>
 
-  <CtaBand
-    id="contact"
-    title="Need a plan, a design or a website?"
-    text="Tell me what you’re working on. We’ll find the right next step together."
-    linkedin
-    dog={{ line: "Want to meet her first?", href: "/about/", link: "Read her story →" }}
-  />
-</Base>
-
-<script>
-  // The little product pictures and the dog only move while they are on screen.
-  for (const scene of document.querySelectorAll<HTMLElement>("[data-scene]")) {
-    new IntersectionObserver(([entry]) => scene.toggleAttribute("data-paused", !entry?.isIntersecting)).observe(scene);
+  {/* ── Latest writing ───────────────────────────────────────────────── */}
+  {
+    post && (
+      <section id="writing" aria-labelledby="writing-title" class="scroll-mt-0 border-t border-line">
+        <div class="mx-auto grid max-w-6xl gap-x-10 gap-y-5 px-6 py-10 md:grid-cols-[1fr_2.2fr] md:py-14">
+          <h2 id="writing-title" class="heading-2">Latest writing</h2>
+          <article>
+            <h3 class="font-display text-[clamp(1.625rem,1.3rem+1.4vw,2.5rem)] leading-[1.1] font-bold tracking-[-0.022em] text-balance">{post.data.title}</h3>
+            <p class="lead mt-3 max-w-2xl">{post.data.teaser ?? post.data.description}</p>
+            <p class="mt-3 text-[0.9375rem] text-muted-foreground">
+              <time datetime={isoDate(post.data.date)}>{formatDate(post.data.date)}</time>, {readingMinutes(post)} min read
+            </p>
+            <p class="mt-4">
+              <a href={postUrl(post)} class={LINK}>Read the article</a>
+            </p>
+          </article>
+        </div>
+      </section>
+    )
   }
-</script>
+
+  <span id="faq" aria-hidden="true" class="absolute"></span>
+  <ContactBand />
+</Base>

@@ -1,6 +1,7 @@
 ---
-// Drag (or use the arrow keys) to compare a screen before and after Julija's redesign.
-// Without JavaScript it shows half of each. `frame` is a phone for one screen, or a plain card for
+// A screen before and after Julija's redesign, one over the other. Two ways to compare: the Before and
+// After buttons show one of them whole, and the handle (dragged, or moved with the arrow keys) splits
+// them. Without JavaScript it shows half of each. `frame` is a phone for one screen, or a plain card for
 // a wider picture (two screens side by side).
 interface Props {
   before: { src: string; srcset: string; alt: string };
@@ -8,45 +9,54 @@ interface Props {
   width: number;
   height: number;
   frame?: "phone" | "plain";
-  /** Optional caption, in place of the usual "Drag to compare" line. */
-  caption?: string;
+  /** What is compared, for screen readers: "the whole booking screen". */
+  name: string;
   class?: string;
 }
 
-const { before, after, width, height, frame = "phone", caption = "Drag the handle to compare before and after", class: className } = Astro.props;
+const { before, after, width, height, frame = "phone", name, class: className } = Astro.props;
 const phone = frame === "phone";
 const sizes = phone ? "290px" : "(min-width: 640px) 420px, 88vw";
+const tag = "pointer-events-none absolute z-[3] rounded-full px-2.5 py-1 text-xs font-bold text-primary-foreground transition-opacity";
+const button =
+  "min-h-10 rounded-full px-5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-pressed:bg-primary aria-pressed:text-primary-foreground";
 ---
 
 <figure class:list={["mx-auto w-full", phone ? "max-w-[18rem]" : "max-w-[27rem]", className]} data-compare>
   <div class:list={[phone ? "phone-frame" : "rounded-3xl border border-line bg-card p-2 shadow-soft"]}>
     <div class:list={[phone && "phone-body"]}>
-    <div class:list={["compare relative overflow-hidden bg-card select-none", phone ? "phone-screen" : "rounded-2xl"]} style="--pos: 50%">
-      <img src={after.src} srcset={after.srcset} sizes={sizes} width={width} height={height} alt={after.alt} loading="lazy" decoding="async" class="block h-auto w-full" draggable="false" />
-      <div class="absolute inset-0" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
-        <img src={before.src} srcset={before.srcset} sizes={sizes} width={width} height={height} alt={before.alt} loading="lazy" decoding="async" class="block h-full w-full object-cover object-top" draggable="false" />
+      <div class:list={["compare relative overflow-hidden bg-card select-none", phone ? "phone-screen" : "rounded-2xl"]} style="--pos: 50%">
+        <img src={after.src} srcset={after.srcset} sizes={sizes} width={width} height={height} alt={after.alt} loading="lazy" decoding="async" class="block h-auto w-full" draggable="false" />
+        <div class="absolute inset-0" style="clip-path: inset(0 calc(100% - var(--pos)) 0 0)">
+          <img src={before.src} srcset={before.srcset} sizes={sizes} width={width} height={height} alt={before.alt} loading="lazy" decoding="async" class="block h-full w-full object-cover object-top" draggable="false" />
+        </div>
+        <span data-tag="before" class:list={[tag, "bg-dark/85", phone ? "top-[13cqw] left-[6cqw]" : "top-3 left-3"]}>Before</span>
+        <span data-tag="after" class:list={[tag, "bg-primary", phone ? "top-[13cqw] right-[6cqw]" : "top-3 right-3"]}>After</span>
+        {phone && <span class="phone-island" aria-hidden="true" />}
+        <div class="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-card shadow-[0_0_0_1px_oklch(22%_0.02_350/0.15)]" style="left: var(--pos)">
+          <span class="absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-card text-primary shadow-lift">
+            <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
+          </span>
+        </div>
+        <input
+          type="range"
+          min="0"
+          max="100"
+          value="50"
+          aria-label={`Compare ${name}: how much of the old design to show`}
+          aria-valuetext="50% before, 50% after"
+          class="compare-range absolute inset-0 z-[4] h-full w-full cursor-ew-resize opacity-0"
+        />
       </div>
-      <span class:list={["pointer-events-none absolute z-[3] rounded-full bg-dark/80 px-2.5 py-1 text-xs font-bold text-primary-foreground", phone ? "top-[13cqw] left-[6cqw]" : "top-3 left-3"]}>Before</span>
-      <span class:list={["pointer-events-none absolute z-[3] rounded-full bg-primary px-2.5 py-1 text-xs font-bold text-primary-foreground", phone ? "top-[13cqw] right-[6cqw]" : "top-3 right-3"]}>After</span>
-      {phone && <span class="phone-island" aria-hidden="true" />}
-      <div class="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-card shadow-[0_0_0_1px_oklch(22%_0.02_350/0.15)]" style="left: var(--pos)">
-        <span class="compare-handle absolute top-1/2 left-1/2 grid size-11 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-card text-primary shadow-lift">
-          <svg viewBox="0 0 24 24" aria-hidden="true" class="size-5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l-6 6 6 6M15 6l6 6-6 6"></path></svg>
-        </span>
-      </div>
-      <input
-        type="range"
-        min="0"
-        max="100"
-        value="50"
-        aria-label="Compare before and after: slide right to see more of the old screen"
-        aria-valuetext="Half before, half after"
-        class="compare-range absolute inset-0 z-[4] h-full w-full cursor-ew-resize opacity-0"
-      />
-    </div>
     </div>
   </div>
-  <figcaption class="mt-4 text-center text-sm font-medium text-muted-foreground">{caption}</figcaption>
+  <figcaption class="mt-5 flex flex-col items-center gap-2 text-center text-sm text-muted-foreground">
+    <span role="group" aria-label={`Show ${name}`} data-compare-buttons hidden class="inline-flex rounded-full border border-line bg-background p-1">
+      <button type="button" data-show="100" aria-pressed="false" class={button}>Before</button>
+      <button type="button" data-show="0" aria-pressed="false" class={button}>After</button>
+    </span>
+    Pick one, or drag the handle.
+  </figcaption>
 </figure>
 
 <script>
@@ -54,20 +64,30 @@ const sizes = phone ? "290px" : "(min-width: 640px) 420px, 88vw";
     const box = figure.querySelector<HTMLElement>(".compare");
     const range = figure.querySelector<HTMLInputElement>(".compare-range");
     if (!box || !range) continue;
+    const buttons = [...figure.querySelectorAll<HTMLButtonElement>("[data-show]")];
+    const tags = { before: figure.querySelector<HTMLElement>('[data-tag="before"]'), after: figure.querySelector<HTMLElement>('[data-tag="after"]') };
     const update = () => {
       const v = Number(range.value);
       box.style.setProperty("--pos", `${v}%`);
-      range.setAttribute("aria-valuetext", v <= 5 ? "Only after" : v >= 95 ? "Only before" : `${v}% before, ${100 - v}% after`);
+      range.setAttribute("aria-valuetext", v === 0 ? "Only after" : v === 100 ? "Only before" : `${v}% before, ${100 - v}% after`);
+      // a label only while enough of its side shows
+      tags.before?.classList.toggle("opacity-0", v < 28);
+      tags.after?.classList.toggle("opacity-0", v > 72);
+      for (const b of buttons) b.setAttribute("aria-pressed", String(b.dataset.show === range.value));
     };
     range.addEventListener("input", update);
+    for (const b of buttons) {
+      b.addEventListener("click", () => {
+        range.value = b.dataset.show!;
+        update();
+      });
+    }
+    figure.querySelector<HTMLElement>("[data-compare-buttons]")!.hidden = false;
     update();
   }
 </script>
 
 <style>
-  .compare-range:focus-visible + * {
-    outline: none;
-  }
   .compare:has(.compare-range:focus-visible) {
     outline: 3px solid var(--ring);
     outline-offset: 3px;

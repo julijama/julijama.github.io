@@ -7,7 +7,7 @@ import Icon from "../components/Icon.astro";
 import BrandIcon from "../components/BrandIcon.astro";
 import Avatar from "../components/about/Avatar.astro";
 import CvSection from "../components/cv/CvSection.astro";
-import { BUTTON, mailto, pageTitle } from "../site";
+import { BUTTON, pageTitle } from "../site";
 import { contacts, getCv, pdfName } from "../lib/cv";
 import { CV_PDF, findBrowser } from "../../integrations/browser.mjs";
 
@@ -22,21 +22,19 @@ const footer = `@page { @bottom-left { content: ${JSON.stringify(`${name} · CV`
 <Base title={pageTitle("CV")} description={`${name}’s CV: ${headline}.${focus ? ` ${focus}.` : ""}`} ogType="profile">
   <div class="cv-page mx-auto max-w-6xl px-4 pt-4 pb-20 sm:px-6">
     <div class="cv-actions mx-auto mb-6 flex max-w-[61rem] flex-wrap items-center justify-between gap-4">
-      <p class="eyebrow">My CV</p>
-      <div class="flex flex-wrap gap-3">
-        {
-          pdf ? (
-            <a href={pdf} download={pdfName(name)} class={BUTTON.primary}>
-              <Icon name="download" class="size-5" stroke={2.2} /> Download PDF
-            </a>
-          ) : (
-            <button type="button" data-print class={BUTTON.primary}>
-              <Icon name="download" class="size-5" stroke={2.2} /> Save as PDF
-            </button>
-          )
-        }
-        <a href={mailto("Your CV")} class={BUTTON.plain}><Icon name="mail" class="size-5" /> Email me</a>
-      </div>
+      <p class="font-display text-2xl font-bold tracking-[-0.015em]">CV</p>
+      {/* one action here: "Email me" is in the header of every page */}
+      {
+        pdf ? (
+          <a href={pdf} download={pdfName(name)} class={BUTTON.primary}>
+            <Icon name="download" class="size-5" stroke={2.2} /> Download PDF
+          </a>
+        ) : (
+          <button type="button" data-print class={BUTTON.primary}>
+            <Icon name="download" class="size-5" stroke={2.2} /> Save as PDF
+          </button>
+        )
+      }
     </div>
 
     <article class="cv">
@@ -208,6 +206,15 @@ const footer = `@page { @bottom-left { content: ${JSON.stringify(`${name} · CV`
     color: var(--primary);
     text-decoration: underline;
   }
+  @media screen {
+    /* room for a fingertip */
+    .cv-contacts {
+      row-gap: 0;
+    }
+    .cv-contacts a {
+      padding-block: 0.3em;
+    }
+  }
   .cv-icon {
     flex-shrink: 0;
     width: 1.1em;
@@ -297,6 +304,15 @@ const footer = `@page { @bottom-left { content: ${JSON.stringify(`${name} · CV`
     border-radius: 999px;
     background: var(--primary);
     box-shadow: 0 0 0 0.22em var(--card);
+  }
+  /* the job another page linked to (/cv/#signd-identity-gmbh) */
+  .cv-entry {
+    scroll-margin-top: 1.5rem;
+  }
+  @media screen {
+    .cv-entry:target .cv-role {
+      background: linear-gradient(transparent 58%, var(--secondary) 58%, var(--secondary) 94%, transparent 94%);
+    }
   }
   .cv-entry-top {
     display: flex;
@@ -442,6 +458,7 @@ const footer = `@page { @bottom-left { content: ${JSON.stringify(`${name} · CV`
     html,
     body,
     body > div {
+      display: block !important;
       min-height: 0 !important;
       background: #fff !important;
     }

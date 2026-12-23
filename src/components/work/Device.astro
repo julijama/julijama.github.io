@@ -2,10 +2,12 @@
 // One screen of Julija's design in a device: a phone (with a camera island) or a laptop. The frames are
 // drawn in CSS (global.css: .phone-frame, .laptop-frame), so every project's screens look the same.
 //   zoom    the device is a link that opens the screen large (Lightbox.astro), stepping through `zoom`'s group
-//   long    a page longer than the phone: it scrolls inside the phone (by touch, wheel or arrow keys);
-//           with `crop` it shows only its top, as a still picture
+//   long    a page longer than the phone: it scrolls inside the phone (by touch, wheel or arrow keys), and
+//           with `zoom` a link below opens the whole page outside the phone; with `crop` it shows only its
+//           top, as a still picture
 import type { ImageMetadata } from "astro";
 import { Image, getImage } from "astro:assets";
+import Icon from "../Icon.astro";
 import type { Screen } from "../../data/work";
 
 interface Props {
@@ -33,16 +35,19 @@ const widthsFor = (img: ImageMetadata) => {
   ws.push(Math.min(img.width, isPhone ? 780 : 2000));
   return ws;
 };
-const large = zoom && !scrolls ? await getImage({ src: image, width: Math.min(image.width, isPhone ? 1000 : 2000), format: "webp", quality: 82 }) : undefined;
+const large = zoom ? await getImage({ src: image, width: Math.min(image.width, isPhone ? 1000 : 2000), format: "webp", quality: 82 }) : undefined;
 const imgAlt = decorative ? "" : alt;
 const loading = eager ? ("eager" as const) : ("lazy" as const);
-const Wrap = large ? "a" : "div";
-const wrapProps = large ? { href: large.src, "data-zoom": "", "data-group": zoom, "data-caption": caption ?? "", "data-alt": alt } : {};
+const zoomProps = large ? { href: large.src, "data-zoom": "", "data-group": zoom, "data-caption": caption ?? "", "data-alt": alt, "data-long": long ? "" : undefined } : {};
+// a page that scrolls in its phone has its own link to the large picture; the others are the link
+const linked = Boolean(large) && !scrolls;
+const Wrap = linked ? "a" : "div";
+const wrapProps = linked ? zoomProps : {};
 ---
 
 {
   isPhone ? (
-    <Wrap {...wrapProps} class:list={["phone-frame group/device block", large && "cursor-zoom-in", className]} aria-hidden={decorative ? "true" : undefined}>
+    <Wrap {...wrapProps} class:list={["phone-frame group/device block", linked && "cursor-zoom-in", className]} aria-hidden={decorative ? "true" : undefined}>
       <span class="phone-body">
         <span class:list={["phone-screen", fixed && "aspect-[390/844]"]}>
           {scrolls ? (
@@ -64,17 +69,24 @@ const wrapProps = large ? { href: large.src, "data-zoom": "", "data-group": zoom
           <span class="phone-island" aria-hidden="true" />
         </span>
       </span>
-      {large && <span class="sr-only"> (opens larger)</span>}
+      {linked && <span class="sr-only"> (opens larger)</span>}
     </Wrap>
   ) : (
-    <Wrap {...wrapProps} class:list={["laptop-frame group/device block", large && "cursor-zoom-in", className]} aria-hidden={decorative ? "true" : undefined}>
+    <Wrap {...wrapProps} class:list={["laptop-frame group/device block", linked && "cursor-zoom-in", className]} aria-hidden={decorative ? "true" : undefined}>
       <span class="laptop-lid">
         <span class="laptop-screen">
           <Image src={image} alt={imgAlt} widths={widthsFor(image)} sizes={sizes} quality={82} loading={loading} decoding="async" class="block h-auto w-full" />
         </span>
       </span>
       <span class="laptop-base" aria-hidden="true" />
-      {large && <span class="sr-only"> (opens larger)</span>}
+      {linked && <span class="sr-only"> (opens larger)</span>}
     </Wrap>
+  )
+}
+{
+  large && scrolls && (
+    <a {...zoomProps} class="mt-4 flex min-h-10 items-center justify-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold shadow-soft transition-colors hover:border-primary/40 hover:bg-primary-soft">
+      <Icon name="expand" class="size-4 text-primary" stroke={2.2} /> Open the full page
+    </a>
   )
 }

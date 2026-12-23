@@ -4,11 +4,12 @@
 // He faces right; `flip` turns him round. He always shows all four legs. Poses:
 //   stand         standing on all four paws (the default)
 //   wag           the same, with a wagging tail (two layers)
-//   jump          on all four paws, head up, for hopping (two layers; the page adds the floor shadow)
+//   jump          on all four paws, head up (two layers)
 //   worried       head low, brows up, tail hanging down: something's wrong
 //   sit           sitting, his long tail on the floor
 //   detective     holding a magnifying glass that sweeps from side to side (three layers)
-// Layered poses move only while on screen ([data-paused] on a parent) and hold still for reduced motion.
+// Layered poses move for a few seconds when the page opens, and again under the mouse; with reduced
+// motion they hold still (global.css: .dog-tail, .dog-glass).
 type Pose = "stand" | "wag" | "jump" | "worried" | "sit" | "detective";
 interface Props {
   pose?: Pose;

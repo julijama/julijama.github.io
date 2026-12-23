@@ -1,0 +1,56 @@
+---
+// "Meet your guide": the dachshund introduces the six stops of the About page. Each stop is a
+// card that jumps to its section and ticks itself off once you have read it (TourGuide.astro).
+import Dachshund from "../Dachshund.astro";
+import Icon from "../Icon.astro";
+import { BUTTON, CARD } from "../../site";
+import type { Stop } from "./TourGuide.astro";
+
+interface Props {
+  stops: Stop[];
+}
+
+const { stops } = Astro.props;
+const first = stops[0]?.id ?? "top";
+---
+
+<section id="tour" aria-labelledby="tour-title" class="scroll-mt-6 bg-card">
+  <div class="mx-auto grid max-w-6xl items-center gap-12 px-6 py-20 md:py-24 lg:grid-cols-[0.85fr_1.15fr] lg:gap-16">
+    <div>
+      <p class="eyebrow">Your guide</p>
+      <h2 id="tour-title" class="heading-2 mt-4">Meet the dachshund. He knows the way.</h2>
+      <div class="mt-8 flex flex-col-reverse items-start gap-1 sm:flex-row sm:items-end sm:gap-2">
+        <Dachshund class="w-56 shrink-0 sm:w-60" sizes="240px" label="Julija's chocolate dachshund in a dark burgundy pullover" />
+        <p class="relative ml-28 max-w-xs rounded-2xl border border-line bg-card px-4 py-3 text-[0.9375rem] leading-snug font-semibold text-balance shadow-lift sm:mb-28 sm:ml-0" data-tour-bubble data-done="You’ve seen every stop. Good human! Treats are on Julija.">
+          <span aria-hidden="true" class="absolute -bottom-[7px] left-14 size-3.5 rotate-45 border-r border-b border-line bg-card sm:left-5"></span>
+          <span class="relative" data-tour-bubble-text>Hi! I’m Julija’s dachshund. Pick a stop, or follow me through all six. I’ll tick them off as we go.</span>
+        </p>
+      </div>
+      <a href={`#${first}`} class={`${BUTTON.primary} mt-2`}>Start the tour <Icon name="arrow-down" class="size-5" stroke={2.2} /></a>
+    </div>
+    <ol class="grid gap-3 sm:grid-cols-2" aria-label="Tour stops">
+      {
+        stops.map((s, i) => (
+          <li>
+            <a
+              href={`#${s.id}`}
+              data-tour-stop={s.id}
+              class={`${CARD} group flex h-full items-start gap-4 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-primary/35 hover:shadow-lift`}
+            >
+              <span class="grid size-11 shrink-0 place-items-center rounded-2xl bg-primary-soft font-display text-lg font-bold text-primary transition-colors group-data-[seen]:bg-primary group-data-[seen]:text-primary-foreground">
+                <span class="group-data-[seen]:hidden">{String(i + 1).padStart(2, "0")}</span>
+                <Icon name="check" class="hidden size-5 group-data-[seen]:block" stroke={2.6} />
+              </span>
+              <span class="min-w-0 flex-1">
+                <span class="block font-display text-lg leading-snug font-bold">{s.label}</span>
+                <span class="mt-1 block text-[0.9375rem] leading-snug text-muted-foreground">{s.teaser}</span>
+                <span class="sr-only hidden group-data-[seen]:inline"> (seen)</span>
+              </span>
+              <Icon name="arrow-right" class="size-5 shrink-0 self-center text-primary opacity-40 transition group-hover:translate-x-0.5 group-hover:opacity-100" />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>

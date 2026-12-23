@@ -2,32 +2,41 @@
 export const SITE = {
   url: "https://julijamartinkute.com",
   name: "Julija Martinkutė",
-  role: "Senior Product Manager & Product Designer",
-  /** Every "Email me" button writes to this address, and the footer shows it. The CV has its own copy (src/content/cv.md). */
+  role: "Product Manager & Product Designer",
+  /** Every "Work with me" / "Email me" button writes to this address. */
   email: "julija.mart93@gmail.com",
   linkedin: "https://www.linkedin.com/in/julija-m-26228172/",
-  /** What she's open to, in the band that closes most pages (ContactBand.astro). */
-  availability: "I’m open to full-time product roles and selected freelance projects.",
-  invitation: "Tell me what your team is working on.",
 };
-
-/** Where every "Email me" goes: the same address, with no subject filled in. */
-export const EMAIL_LINK = `mailto:${SITE.email}`;
 
 /** Browser-tab titles: "About — Julija Martinkutė", or the name and role on the home page. */
 export const pageTitle = (page?: string) => (page ? `${page} — ${SITE.name}` : `${SITE.name} — ${SITE.role}`);
 
+/** A mailto link with a subject line, so Julija knows what the visitor clicked. */
+export const mailto = (subject?: string) => `mailto:${SITE.email}${subject ? `?subject=${encodeURIComponent(subject)}` : ""}`;
+
 /*
  * Colour roles. Every page uses only these, so nothing on the site is a one-off colour:
- *  wine (primary)        actions, links, numbers, icons
- *  primary-soft          the page you're on in the menu, and labels (with wine text)
- *  butter (secondary)    the highlighter, one word per page, and "Email me" on the dark band
+ *  wine (primary)        actions, links, active states, numbers, icons
+ *  primary-soft          icon tiles and category tags (with wine text)
+ *  butter (secondary)    the highlighter and small badges, sparingly
  *  white / warm white    alternating section bands, cards
- *  dark wine             only the contact band at the end of a page
+ *  dark wine             only the "let's talk" band at the bottom of each page
  */
 
-/** A small highlight badge (butter), for drafts on your own computer. */
+/** The one card look: white, hairline border, soft shadow, round corners. */
+export const CARD = "rounded-3xl border border-line bg-card shadow-soft";
+
+/** A neutral rounded label, for tools and skills. */
+export const CHIP = "inline-flex items-center rounded-full bg-muted px-3 py-1 text-sm font-medium text-foreground";
+
+/** A category label (wine on soft pink). */
+export const TAG = "inline-flex items-center rounded-full bg-primary-soft px-3 py-1 text-xs font-bold tracking-[0.1em] text-primary uppercase";
+
+/** A small highlight badge (butter). Use sparingly. */
 export const BADGE = "inline-flex items-center gap-1.5 rounded-full bg-secondary px-3 py-1 text-xs font-bold text-secondary-foreground";
+
+/** The square icon tile in front of card titles. */
+export const ICON_TILE = "grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary";
 
 /** Buttons, so every page uses the same three. */
 const BTN =
@@ -37,9 +46,6 @@ export const BUTTON = {
   secondary: `${BTN} bg-secondary text-secondary-foreground shadow-[0_12px_24px_-14px_oklch(55%_0.12_92)] hover:brightness-105`,
   plain: `${BTN} border border-line bg-card text-foreground shadow-soft hover:border-foreground/25`,
 };
-
-/** A link in the text, or the quieter of two actions next to a button. */
-export const LINK = "font-semibold text-primary underline decoration-2 underline-offset-4 hover:text-primary-hover";
 
 /**
  * Comments under the blog posts, by Disqus (free plan: Disqus shows ads with the comments). Readers

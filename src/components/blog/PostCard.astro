@@ -1,28 +1,33 @@
 ---
-// One post in a list, after the newest one (LeadPost.astro): its cover (or a note-card picture), topics,
-// title, summary, date and reading time. The whole card opens the post (the link is the title). The
-// data-card-* parts are what the blog page's search highlights.
+// One post in a list: its cover (or a note-card picture), topics, title, summary, date and reading
+// time. The whole card opens the post (the link is the title). `featured` lays it out side by side
+// for the newest post. The data-card-* parts are what the blog page's search highlights.
 import { Image } from "astro:assets";
 import PostArt from "./PostArt.astro";
+import Icon from "../Icon.astro";
 import { BADGE } from "../../site";
 import { formatDate, isoDate, postUrl, readingMinutes, topicSlug, type Post } from "../../lib/blog";
 
 interface Props {
   post: Post;
+  featured?: boolean;
   eager?: boolean;
   /** alternates the picture of posts without a cover */
   tone?: number;
 }
 
-const { post, eager = false, tone = 0 } = Astro.props;
+const { post, featured = false, eager = false, tone = 0 } = Astro.props;
 const { title, description, date, tags, cover, draft } = post.data;
-const sizes = "(min-width: 1152px) 360px, (min-width: 768px) 46vw, 92vw";
+const sizes = featured ? "(min-width: 1152px) 620px, (min-width: 1024px) 54vw, (min-width: 768px) 92vw, 92vw" : "(min-width: 1152px) 360px, (min-width: 768px) 46vw, 92vw";
 ---
 
 <article
-  class="relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-line bg-card shadow-soft transition-shadow duration-300 hover:shadow-lift has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring"
+  class:list={[
+    "group/card relative isolate flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-line bg-card shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift has-[a:focus-visible]:outline-3 has-[a:focus-visible]:outline-offset-4 has-[a:focus-visible]:outline-ring motion-reduce:hover:translate-y-0",
+    featured && "lg:flex-row",
+  ]}
 >
-  <div class="relative aspect-[16/10] shrink-0 overflow-hidden bg-muted">
+  <div class:list={["relative aspect-[16/10] shrink-0 overflow-hidden bg-muted", featured && "lg:aspect-auto lg:min-h-[23rem] lg:w-[55%]"]}>
     {
       cover ? (
         <Image
@@ -31,31 +36,53 @@ const sizes = "(min-width: 1152px) 360px, (min-width: 768px) 46vw, 92vw";
           widths={[400, 640, 960, 1280].filter((w) => w <= cover.width)}
           sizes={sizes}
           loading={eager ? "eager" : "lazy"}
-          class="size-full object-cover"
+          class="size-full object-cover transition duration-500 group-hover/card:scale-[1.03] motion-reduce:group-hover/card:scale-100"
         />
       ) : (
-        <PostArt title={title} tone={tone} class="size-full" />
+        <PostArt title={title} tone={tone} class="size-full transition duration-500 group-hover/card:scale-[1.03] motion-reduce:group-hover/card:scale-100" />
       )
     }
-    {draft && <span class:list={[BADGE, "absolute top-4 left-4"]}>Draft · only on your computer</span>}
+    <span class="absolute top-4 left-4 flex gap-2">
+      {featured && !draft && <span class={BADGE}>Latest</span>}
+      {draft && <span class={BADGE}>Draft · only on your computer</span>}
+    </span>
   </div>
-  <div class="flex flex-1 flex-col p-6 sm:p-7">
+  <div class:list={["flex flex-1 flex-col p-6 sm:p-7", featured && "lg:justify-center lg:p-10"]}>
     {
       tags.length > 0 && (
-        <p class="flex flex-wrap gap-x-3 gap-y-1 text-sm font-semibold text-primary">
+        <p class="flex flex-wrap gap-x-3 gap-y-1 text-xs font-bold tracking-[0.12em] text-primary uppercase">
           {tags.map((t) => (
             <span data-card-topic={topicSlug(t)}>{t}</span>
           ))}
         </p>
       )
     }
-    <h3 class="mt-2 font-display text-[1.375rem] leading-tight font-bold tracking-[-0.015em] text-balance">
+    <h3
+      class:list={[
+        "mt-3 font-display font-bold tracking-[-0.015em] text-balance",
+        featured ? "text-[clamp(1.75rem,1.35rem+1.3vw,2.5rem)] leading-[1.06]" : "text-[1.375rem] leading-tight",
+      ]}
+    >
       <a href={postUrl(post)} class="after:absolute after:inset-0 after:z-10 focus-visible:outline-none" data-card-title>{title}</a>
     </h3>
-    <p class="mt-3 text-[0.9375rem] leading-relaxed text-pretty text-muted-foreground" data-card-desc>
+    <p class:list={["mt-3 text-pretty text-muted-foreground", featured ? "text-[1.0625rem] leading-relaxed" : "text-[0.9375rem] leading-relaxed"]} data-card-desc>
       {description}
     </p>
     <p class="mt-3 rounded-xl bg-secondary-soft px-3.5 py-2.5 text-sm leading-snug text-foreground/85" data-card-snippet hidden></p>
-    <p class="mt-auto pt-5 text-sm font-medium text-muted-foreground"><time datetime={isoDate(date)}>{formatDate(date)}</time>, {readingMinutes(post)} min read</p>
+    <p class="mt-auto flex flex-wrap items-center gap-x-2 gap-y-1 pt-5 text-sm font-medium text-muted-foreground">
+      <time datetime={isoDate(date)}>{formatDate(date)}</time>
+      <span aria-hidden="true">·</span>
+      <span>{readingMinutes(post)} min read</span>
+      {
+        featured && (
+          <span aria-hidden="true" class="ml-auto hidden items-center gap-2 font-semibold text-primary lg:inline-flex">
+            Read it
+            <span class="grid size-8 place-items-center rounded-full bg-primary text-primary-foreground transition duration-300 group-hover/card:translate-x-1">
+              <Icon name="arrow-right" class="size-4" stroke={2.6} />
+            </span>
+          </span>
+        )
+      }
+    </p>
   </div>
 </article>

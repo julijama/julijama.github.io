@@ -1,93 +1,597 @@
 ---
-// About, in three short sections: how Julija moved into design, one line for each of four roles, and
-// life outside work. The full history (dates, education, certificates, languages, tools) is in the CV,
-// so nothing of it is repeated here. It stays under 400 words (docs/pages.md).
 import Base from "../layouts/Base.astro";
+import Section from "../components/Section.astro";
+import CtaBand from "../components/CtaBand.astro";
+import Icon from "../components/Icon.astro";
+import Avatar from "../components/about/Avatar.astro";
 import JulijaFigure from "../components/JulijaFigure.astro";
-import Dachshund from "../components/Dachshund.astro";
-import ContactBand from "../components/ContactBand.astro";
-import { BUTTON, LINK, pageTitle } from "../site";
+import HeroStage from "../components/about/HeroStage.astro";
+import TourIntro from "../components/about/TourIntro.astro";
+import TourGuide from "../components/about/TourGuide.astro";
+import { SITE, CARD, CHIP, BADGE, ICON_TILE, BUTTON, pageTitle } from "../site";
 
-// One line each, from her CV: what she owned there. No dates and no job titles: those are in the CV.
-// Votura is switched off for now (19 December 2026); to bring it back, add its line first:
-//   { company: "Votura", line: "Product and marketing at a cryptography and post-quantum cryptography startup." },
-const roles = [
-  { company: "backbone.one", line: "The roadmap and backlog for its fintech and energy products." },
-  { company: "MyPrivacy", line: "Privacy and encryption requirements, turned into clear workflows." },
-  { company: "SignD", line: "The identity verification flow, from first click to final check." },
-  { company: "Raiffeisen", line: "Onboarding, compliance and risk projects, coordinated across teams." },
+// the wine version of ICON_TILE, for the one thing in a row that leads (today's job, AI)
+const TILE_STRONG = "grid size-12 shrink-0 place-items-center rounded-2xl bg-primary text-primary-foreground";
+
+// The dachshund's tour of Julija's story: one stop per section, a teaser for its card,
+// and what he says while you read it.
+const stops = [
+  { id: "story", label: "My story", teaser: "Where I learned product, and why I design too.", line: "Her story first. Grab a coffee." },
+  { id: "experience", label: "Where I’ve worked", teaser: "Banking, identity checks, cryptography, energy.", line: "Real teams, where trust was the feature." },
+  { id: "focus", label: "My specialty", teaser: "Deep in fintech, crypto and security, useful anywhere.", line: "Her home turf: fintech, crypto and security. Yours is welcome too." },
+  { id: "toolkit", label: "Toolkit", teaser: "Design, data, AI, and enough code to talk to engineers.", line: "Her toolbox. Yes, she speaks engineer." },
+  { id: "approach", label: "How I solve problems", teaser: "Four steps, shown on one example.", line: "How she works. Users first, opinions later." },
+  { id: "offclock", label: "Off the clock", teaser: "A camera, trails, a gravel bike and one dachshund.", line: "Last stop, the fun one. That’s her, five times!" },
+];
+
+// The two halves of the title, around her picture: the roadmaps (left), the pixels (right).
+const roadmaps = [
+  { icon: "route" as const, title: "Product strategy", text: "What to build, for whom, and why" },
+  { icon: "rules" as const, title: "Backlogs & specs", text: "Clear enough to build from, as a Certified Scrum Product Owner" },
+];
+const pixels = [
+  { icon: "pen" as const, title: "UX & UI design", text: "From the first sketch to the final screens" },
+  { icon: "users" as const, title: "Tested with people", text: "Before anything gets built" },
+];
+
+// How she got here: what each step gave her, with the years (facts from her CV of December 2026). All
+// the same weight: nothing singled out, no job titles. Votura is switched off for now (19 December 2026):
+// remove the "//" in front of its lines here, in companies and in domains to bring it back.
+const path = [
+  {
+    icon: "cap" as const,
+    label: "Where it started",
+    years: "2012–2018",
+    title: "Economics & finance, then real customers",
+    text: "A bachelor’s in economics and finance at Vytautas Magnus University, team lead at AIESEC, then my first jobs in the US and Lithuania. At FCR Media my customer-focused initiatives lifted customer retention by 30%.",
+  },
+  {
+    icon: "bank" as const,
+    label: "Inside a bank",
+    years: "2019–2021",
+    title: "Raiffeisen Bank International, and an MBA",
+    text: "Onboarding, compliance and risk projects at an international banking group, coordinating IT, operations, compliance and customer service, while I did my MBA at FHWien der WKW.",
+  },
+  {
+    icon: "route" as const,
+    label: "Where I learned product",
+    years: "Since 2021",
+    title: "Identity checks, cryptography, energy",
+    text: "At SignD, MyPrivacy and backbone.one: roadmaps, backlogs and specs for products where one mistake costs trust, with compliance at the table. Certified Scrum Product Owner along the way.",
+  },
+  {
+    icon: "pen" as const,
+    label: "Where I learned design",
+    years: "2023–2025",
+    title: "UX design, done properly",
+    text: "UC San Diego’s Interaction Design specialization and Google’s UX design courses, so I could design the products I was planning.",
+  },
+  { icon: "briefcase" as const, label: "Freelance", years: "2023–2025", title: "Crypto and marketing companies", text: "Product and design work for customer-facing teams." },
+  // { icon: "shield" as const, label: "Today", title: "Post-quantum cryptography", text: "Product and marketing at Votura, a cryptography and post-quantum cryptography startup." },
+];
+// What she cares about, from the pixel to the people using it.
+const cares = [
+  { title: "Every pixel tells a story", text: "I’m obsessed with the little things: the label, the spacing, the moment someone hesitates." },
+  { title: "The big picture", text: "I keep user needs, business goals, priorities and the team’s capacity in view, so the right thing gets built." },
+  { title: "Built right, tested well", text: "I stay close to the developers, read the specs and the API, and test before release, so bugs are caught before your users find them." },
+  { title: "Used, not just shipped", text: "Launch is where it starts. I watch the numbers and talk to users, so what we build actually gets used." },
+];
+
+const companies = [
+  { name: "Raiffeisen Bank International", sector: "Banking", icon: "bank" as const },
+  { name: "SignD Identity GmbH", sector: "Identity & KYC", icon: "id" as const },
+  { name: "MyPrivacy GmbH", sector: "Cryptography", icon: "lock" as const },
+  { name: "backbone.one", sector: "Energy trading", icon: "bolt" as const },
+  // { name: "Votura", sector: "Post-quantum cryptography", icon: "shield" as const },
+];
+
+// four workplaces in one row on a wide screen, otherwise three to a row
+const perRow = companies.length === 4 ? "lg:basis-[calc(25%-0.9375rem)]" : "lg:basis-[calc(33.333%-0.834rem)]";
+
+// Where she goes deep: what each company focuses on, in a few words (checked on the web on 17 December
+// 2026; Raiffeisen's in her CV's words), and what she did there (her CV and her notes). No job titles.
+const domains = [
+  {
+    icon: "id" as const,
+    title: "Identity & KYC",
+    company: "SignD Identity",
+    focus: "digital onboarding for regulated businesses",
+    did: "I built the end-to-end verification flow, from first click to verified customer: identity checks, KYC, KYB, AML and PEP screening.",
+  },
+  {
+    icon: "lock" as const,
+    title: "Cryptography & secure data",
+    company: "MyPrivacy",
+    focus: "private, encrypted data exchange in the cloud",
+    did: "Product work on encryption, secure data exchange and zero-knowledge proofs: deep cryptography, made usable for businesses.",
+  },
+  // {
+  //   icon: "shield" as const,
+  //   title: "Post-quantum security",
+  //   company: "Votura",
+  //   focus: "post-quantum cryptography",
+  //   did: "Product and marketing for post-quantum security and heavy data: protecting data against tomorrow’s quantum computers, today.",
+  // },
+  {
+    icon: "bank" as const,
+    title: "Banking",
+    company: "Raiffeisen Bank International",
+    focus: "an international banking group serving Central and Eastern Europe",
+    did: "Onboarding, compliance and risk process improvements, coordinated across IT, operations, compliance and customer service, with the business analysis behind the decisions.",
+  },
+  {
+    icon: "bolt" as const,
+    title: "Energy",
+    company: "backbone.one",
+    focus: "green energy under other companies’ brands",
+    did: "Roadmap and backlog for its energy and fintech products, from customer onboarding to payment integrations.",
+  },
+];
+// a few words someone might look for, below the list
+const keywords = ["Fintech", "Regtech", "KYC · AML", "Cryptography", "Zero-knowledge proofs", /* "Post-quantum", (with Votura) */ "Cybersecurity"];
+const transfers = [
+  { icon: "shield" as const, title: "Trust, designed in", text: "Security, consent and privacy that reassure people instead of scaring them." },
+  { icon: "rules" as const, title: "Rules people finish", text: "I’ve built KYC flows: compliance can feel simple and still be compliant." },
+  { icon: "layers" as const, title: "Complexity, made clear", text: "Heavy data and endless edge cases, turned into screens anyone can read." },
+  { icon: "chat" as const, title: "Everyone at one table", text: "Compliance, legal, engineering and business, moving in one direction." },
+];
+const beyond = ["E-commerce", "Mobility", "Learning apps", "Marketing", "Crypto", "Analytics"];
+
+// How Julija works, shown on one kind of problem she knows well. An illustration, not a case study.
+const approach = [
+  { title: "Listen", text: "I talk to users and read the data before I form an opinion.", example: "Interviews and analytics show where people give up: the ID photo." },
+  { title: "Shape", text: "I narrow it down to one problem and a plan the team agrees on.", example: "One goal, one user story, clear acceptance criteria." },
+  { title: "Design & test", text: "I prototype and put it in front of real users, early.", example: "A guided photo step with tips, tested before anyone builds it." },
+  { title: "Ship & learn", text: "I write specs developers can build from, then measure.", example: "Launched, and completed sign-ups tracked from day one." },
+];
+
+const toolkit = [
+  { icon: "users" as const, title: "Understand people", tools: ["User interviews", "Usability testing", "Miro", "FigJam", "Hotjar", "Lucidchart", "Draw.io"] },
+  { icon: "pen" as const, title: "Design & prototype", tools: ["Figma", "Sketch", "Adobe XD", "UXPin", "Balsamiq", "Storybook", "Webflow", "Canva"] },
+  { icon: "chart" as const, title: "Decide with data", tools: ["SQL", "MySQL", "Python", "Google Analytics", "Mixpanel", "Tableau", "Metabase", "A/B testing", "Market analysis"] },
+  {
+    icon: "code" as const,
+    title: "Build & ship",
+    tools: ["Jira", "Confluence", "Notion", "Postman", "Swagger", "APIs", "Payment integrations", "HTML · CSS · JavaScript", "Java", "Salesforce", "Agile · Scrum"],
+  },
+  { icon: "sparkle" as const, title: "Work with AI", tools: ["AI features users trust", "Finding where AI helps", "Prompting", "AI for research", "AI prototyping"] },
+  {
+    icon: "lock" as const,
+    title: "Crypto, security & compliance",
+    tools: ["Encryption", "Zero-knowledge proofs", /* "Post-quantum cryptography", (with Votura) */ "Identity verification", "KYC · KYB · AML · PEP", "Travel Rule", "GDPR"],
+  },
+];
+// The courses she has finished, by what they're about (her CV of December 2026; the Figma course and the
+// years are from the certificates on her earlier site), then her education and languages (her CV, and the
+// levels she gave on 19 December 2026).
+const training = [
+  {
+    icon: "rules" as const,
+    title: "Product",
+    items: [
+      { title: "Certified Scrum Product Owner® (CSPO)", by: "Scrum Alliance · 2023", badge: true },
+      { title: "Google Analytics Certificate", by: "Google Skillshop" },
+    ],
+  },
+  {
+    icon: "shield" as const,
+    title: "Compliance & crypto rules",
+    items: [
+      { title: "AML Fundamentals", by: "Sumsub" },
+      { title: "Travel Rule", by: "Sumsub" },
+      { title: "Complete AML & KYC Compliance Masterclass", by: "2026 edition" },
+    ],
+  },
+  {
+    icon: "pen" as const,
+    title: "Design",
+    items: [
+      { title: "Google UX Design courses", by: "Google · Coursera · 2023" },
+      { title: "Figma UI UX Design Essentials", by: "Udemy · 2024" },
+    ],
+  },
+  {
+    icon: "sparkle" as const,
+    title: "AI & tech",
+    items: [
+      { title: "Artificial Intelligence and Business Strategy", by: "LinkedIn" },
+      { title: "Introduction to Artificial Intelligence", by: "LinkedIn" },
+      { title: "Fundamentals of Programming and IT Project Management", by: "Vilnius Coding School" },
+    ],
+  },
+];
+const education = [
+  { title: "MBA", by: "FHWien der WKW, Vienna · 2019–2021" },
+  { title: "Bachelor of Economics and Finance", by: "Vytautas Magnus University, Kaunas · 2012–2016" },
+  { title: "Interaction Design Specialization", by: "University of California San Diego, online · 2024–2025" },
+];
+const languages = ["Lithuanian (native)", "English (C1)", "German (B1)", "Turkish (A1)"];
+
+// Off the clock: a full-length drawing of her for each (JulijaFigure poses).
+const offClock = [
+  { pose: "camera" as const, title: "Behind a camera", text: "Capturing moments, big and small." },
+  { pose: "hike" as const, title: "On a mountain trail", text: "Hiking, and the views that come with it." },
+  { pose: "bike" as const, title: "On a gravel bike", text: "Riding where the asphalt ends." },
+  { pose: "dog" as const, title: "Walking the dachshund", text: "Your guide today, in his burgundy pullover." },
+  { pose: "learn" as const, title: "Learning something new", text: "Things change fast, especially with AI." },
 ];
 ---
 
 <Base
   title={pageTitle("About")}
-  description="Julija Martinkutė is a senior product manager who learned to design the products she was managing, in fintech, digital identity, privacy and energy."
+  description="Julija Martinkutė's story: a product manager who also designs, with products in banking, identity checks, cryptography and energy, and how she solves problems."
+  ogDescription="Product manager turned product designer. Take the dachshund's short tour of Julija's story."
+  ogType="profile"
 >
-  {/* ── Opening ──────────────────────────────────────────────────────── */}
-  <section aria-labelledby="about-title" class="mx-auto grid max-w-6xl gap-x-10 px-6 lg:grid-cols-[1fr_21rem]">
-    <div class="pt-4 pb-9 lg:self-center lg:pt-6 lg:pb-14">
-      <h1 id="about-title" class="max-w-[42rem] font-display text-[clamp(1.875rem,1.3rem+2.5vw,3.125rem)] leading-[1.1] font-bold tracking-[-0.025em] text-balance">
-        A customer can meet every requirement for an identity check and still <span class="marker">get stuck</span> on one screen.
-      </h1>
-      <p class="lead mt-5 max-w-[36rem]">I wanted to understand that moment. It’s why I learned to design the products I was managing.</p>
-      <div class="mt-7 flex flex-wrap items-center gap-x-7 gap-y-4">
-        <a href="/cv/" class={BUTTON.primary}>View CV</a>
-        <a href="/work/eloop/" class={LINK}>See a project</a>
+  {/* ── Hero: centred, like the first page of a story, unlike the sales pitch on Ideas ──────────── */}
+  <section class="relative overflow-hidden">
+    <div aria-hidden="true" class="absolute inset-x-0 top-0 h-[34rem] bg-[radial-gradient(60%_70%_at_50%_0%,var(--primary-soft),transparent)]"></div>
+    <div class="relative mx-auto max-w-6xl px-6 pt-10 pb-16 lg:pt-14 lg:pb-20">
+      <div class="mx-auto max-w-3xl text-center">
+        <p class="inline-flex items-center gap-2 rounded-full border border-line bg-card py-1 pr-4 pl-1 text-sm font-semibold shadow-soft">
+          <Avatar class="size-7 rounded-full" /> Hi, I’m Julija
+        </p>
+        <h1 class="heading-1 mt-6 text-balance">I came for the roadmaps. I stayed for the <span class="marker whitespace-nowrap">pixels.</span></h1>
+        <p class="lead mx-auto mt-6 max-w-2xl text-balance">
+          I’ve built my career where trust is everything: a bank, identity checks, cryptography and energy. I manage products, and I learned to design them
+          too. This is that story.
+        </p>
       </div>
-    </div>
-    {/* at her standing desk, on the edge of the next section */}
-    <div role="img" aria-label="Illustration of Julija at her standing desk, working on her laptop." class="mx-auto h-64 self-end sm:h-80 lg:h-[29rem]">
-      <JulijaFigure pose="desk" class="h-full w-auto" />
-    </div>
-  </section>
 
-  {/* ── The move into design, and the roles behind it ────────────────── */}
-  <div class="border-y border-line bg-card">
-    <section id="story" aria-labelledby="story-title" class="relative mx-auto grid max-w-6xl scroll-mt-0 gap-x-10 gap-y-4 px-6 pt-12 md:grid-cols-[1fr_2.2fr] md:pt-16">
-      {/* links to the stops of the tour this page used to be (until December 2026) */}
-      <span id="tour" aria-hidden="true" class="absolute top-0"></span>
-      <h2 id="story-title" class="heading-2">Why I design</h2>
-      <div class="lead max-w-2xl space-y-4">
-        <p>The more I planned products, the more I wanted to shape how they felt. So I learned design properly and started doing both.</p>
-        <p>In fintech and security, a confusing screen isn’t a small UX issue. It’s a failed identity check, a customer who gives up, a call to support.</p>
-      </div>
-    </section>
-
-    <section id="experience" aria-labelledby="experience-title" class="relative mx-auto grid max-w-6xl scroll-mt-0 gap-x-10 gap-y-4 px-6 pt-12 pb-12 md:grid-cols-[1fr_2.2fr] md:pt-16 md:pb-16">
-      <span id="focus" aria-hidden="true" class="absolute top-0"></span>
-      <span id="toolkit" aria-hidden="true" class="absolute top-0"></span>
-      <span id="approach" aria-hidden="true" class="absolute top-0"></span>
-      <h2 id="experience-title" class="heading-2">What I’ve worked on</h2>
-      <dl class="divide-y divide-line border-y border-line">
+      {/* her picture in the middle; the roadmaps on one side, the pixels on the other, like the title */}
+      <div class="mt-10 grid items-center gap-6 lg:mt-12 lg:grid-cols-[1fr_minmax(0,34rem)_1fr] lg:gap-8">
         {
-          roles.map((r) => (
-            <div class="gap-x-6 py-4 sm:grid sm:grid-cols-[9.5rem_1fr] sm:items-baseline">
-              <dt class="font-display text-xl font-bold tracking-[-0.01em]">{r.company}</dt>
-              <dd class="mt-1 leading-relaxed text-foreground/85 sm:mt-0">{r.line}</dd>
+          [
+            { label: "The roadmaps", items: roadmaps, order: "order-2 lg:order-1" },
+            { label: "The pixels", items: pixels, order: "order-3" },
+          ].map((side) => (
+            <div class={side.order}>
+              <p class="eyebrow">{side.label}</p>
+              <ul class="mt-3 grid gap-4 sm:grid-cols-2 lg:grid-cols-1">
+                {side.items.map((f) => (
+                  <li class={`${CARD} flex items-center gap-4 p-4 lg:flex-col lg:items-start`}>
+                    <span class={ICON_TILE}>
+                      <Icon name={f.icon} class="size-6" />
+                    </span>
+                    <span>
+                      <span class="block font-display text-lg leading-snug font-semibold">{f.title}</span>
+                      <span class="block text-[0.9375rem] leading-snug text-muted-foreground">{f.text}</span>
+                    </span>
+                  </li>
+                ))}
+              </ul>
             </div>
           ))
         }
-      </dl>
-    </section>
-  </div>
-
-  {/* ── Outside work: her dachshund introduces it ────────────────────── */}
-  <section id="offclock" aria-labelledby="offclock-title" class="mx-auto grid max-w-6xl items-center gap-x-10 gap-y-8 px-6 pt-12 md:grid-cols-[1fr_1.1fr] md:pt-16">
-    <figure>
-      <div class="relative mx-auto max-w-[27rem]">
-        <div role="img" aria-label="Illustration of Julija in a pink sweater, holding up her camera." class="ml-[22%] aspect-[420/500]">
-          <JulijaFigure pose="camera" class="size-full" />
-        </div>
-        <Dachshund class="absolute bottom-[1.5%] left-[8%] w-[31%]" sizes="130px" />
-        <p class="absolute bottom-[33%] left-0 rounded-2xl rounded-br-sm bg-card px-4 py-2.5 text-[0.9375rem] leading-snug font-semibold shadow-lift">After work, she’s mine.</p>
+        <HeroStage class="order-1 lg:order-2" />
       </div>
-      <figcaption class="mt-3 text-center text-[0.9375rem] text-muted-foreground">Capturing moments, big and small. He is one of the small ones.</figcaption>
-    </figure>
-    <div>
-      <h2 id="offclock-title" class="heading-2">Outside work</h2>
-      <p class="lead mt-4 max-w-xl">You’ll find me behind the camera, hiking in the mountains, or on a gravel bike where the asphalt ends. And yes, the dachshund is real.</p>
+
+      <div class="mt-10 text-center">
+        <div class="flex flex-wrap justify-center gap-3">
+          <a href="#tour" class={BUTTON.primary}>Take the tour <Icon name="arrow-down" class="size-5" stroke={2.2} /></a>
+          <a href="/cv/" class={BUTTON.plain}><Icon name="file" class="size-5" /> My CV</a>
+        </div>
+        <p class="mt-4 text-[0.9375rem] font-semibold text-muted-foreground">Open to full-time roles and freelance projects.</p>
+      </div>
     </div>
   </section>
 
-  <ContactBand dog={false} />
+  <TourIntro stops={stops} />
+
+  {/* ── 01 My story ──────────────────────────────────────────────────── */}
+  <Section
+    id="story"
+    split
+    eyebrow="01 · My story"
+    title="I learned product where mistakes are expensive"
+    lead="Banks, identity checks, cryptography: products that hold people’s money, identity and data. That’s where I learned to build, and why I care about every detail."
+  >
+    <div>
+      <div class="copy space-y-4 text-lg text-foreground/85">
+        <p>
+          In fintech and security, a confusing screen isn’t a small UX issue. It’s a failed identity check, a customer who gives up, a call to support. Building
+          those products taught me to keep three things in mind at once: the people using it, the business behind it, and the rules around it.
+        </p>
+        <p>
+          The more I planned products, the more I wanted to shape how they felt. So I learned design properly and started doing both. Today I care about the
+          whole product: the strategy, every pixel, how it’s built, testing it until nothing breaks, and whether people actually use it.
+        </p>
+      </div>
+
+      {/* the chapters of her career, top to bottom, joined by a line */}
+      <h3 class="heading-3 mt-10">How I got here</h3>
+      <ol class="mt-6 grid gap-3">
+        {
+          path.map((p, i) => (
+            <li class="relative flex gap-4">
+              {i < path.length - 1 && <span aria-hidden="true" class="absolute top-12 -bottom-3 left-[1.4375rem] w-0.5 bg-primary-tint" />}
+              <span class="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-primary-soft text-primary ring-4 ring-background">
+                <Icon name={p.icon} class="size-6" />
+              </span>
+              <span class={`${CARD} block flex-1 px-5 py-4`}>
+                <span class="text-xs font-bold tracking-[0.12em] text-primary uppercase">
+                  {p.label}
+                  {p.years && <span class="font-semibold tracking-normal text-muted-foreground normal-case"> · {p.years}</span>}
+                </span>
+                <span class="mt-1 block font-display text-lg leading-snug font-semibold">{p.title}</span>
+                <span class="mt-1 block text-[0.9375rem] leading-snug text-muted-foreground">{p.text}</span>
+              </span>
+            </li>
+          ))
+        }
+      </ol>
+
+      <h3 class="heading-3 mt-10">What I care about</h3>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        {
+          cares.map((c) => (
+            <div class="rounded-3xl bg-primary-soft p-6">
+              <p class="font-display text-xl font-semibold text-primary">{c.title}</p>
+              <p class="mt-2 leading-relaxed text-foreground/80">{c.text}</p>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </Section>
+
+  {/* ── 02 Where I've worked ─────────────────────────────────────────── */}
+  <Section
+    id="experience"
+    tone="white"
+    eyebrow="02 · Where I’ve worked"
+    title="Products where trust is the feature"
+    lead="Banking, identity checks, cryptography and energy: products that hold people’s money, identity and data."
+  >
+    <ul class="flex flex-wrap justify-center gap-5">
+      {
+        companies.map((c) => (
+          <li class={`${CARD} flex min-h-40 basis-full flex-col justify-between gap-6 bg-background p-6 sm:basis-[calc(50%-0.625rem)] ${perRow}`}>
+            <span class={ICON_TILE}>
+              <Icon name={c.icon} class="size-6" />
+            </span>
+            <span>
+              <span class="block text-sm font-semibold text-primary">{c.sector}</span>
+              <span class="heading-3 mt-1 block">{c.name}</span>
+              {c.role && <span class="mt-1 block text-[0.9375rem] text-muted-foreground">{c.role}</span>}
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+    <p class="mt-6 flex flex-wrap gap-x-6 gap-y-2">
+      <a href="/cv/" class="font-semibold text-primary underline decoration-2 underline-offset-4 hover:text-primary-hover">Roles, dates and details are in my CV →</a>
+      <a href={SITE.linkedin} target="_blank" rel="noreferrer" class="font-semibold text-muted-foreground underline decoration-2 underline-offset-4 hover:text-foreground">
+        LinkedIn ↗
+      </a>
+    </p>
+  </Section>
+
+  {/* ── 03 My specialty ──────────────────────────────────────────────── */}
+  <Section
+    id="focus"
+    eyebrow="03 · My specialty"
+    title="Deep in fintech, crypto and security. Useful anywhere."
+    lead="I’ve worked where products handle money, identity and private data, where one confusing screen costs trust. That’s where UX is hardest, and what I learned there carries over to any product."
+  >
+    <div class="grid gap-6 lg:grid-cols-2">
+      <div class={`${CARD} p-6 md:p-8`}>
+        <h3 class="heading-3">Where I go deep</h3>
+        <ul class="mt-6 divide-y divide-line">
+          {
+            domains.map((d) => (
+              <li class="flex items-start gap-4 py-4 first:pt-0 last:pb-0">
+                <span class={ICON_TILE}>
+                  <Icon name={d.icon} class="size-6" />
+                </span>
+                <span class="min-w-0">
+                  <span class="block font-display text-lg font-semibold">{d.title}</span>
+                  <span class="mt-0.5 block text-sm">
+                    <span class="font-semibold text-primary">{d.company}</span> <span class="text-muted-foreground">· {d.focus}</span>
+                  </span>
+                  <span class="mt-1.5 block leading-snug">{d.did}</span>
+                </span>
+              </li>
+            ))
+          }
+        </ul>
+        <ul class="mt-7 flex flex-wrap gap-2">
+          {keywords.map((t) => (
+            <li class={CHIP}>{t}</li>
+          ))}
+        </ul>
+      </div>
+      <div class={`${CARD} p-6 md:p-8`}>
+        <h3 class="heading-3">What this brings to your product</h3>
+        <ul class="mt-6 grid gap-5 sm:grid-cols-2">
+          {
+            transfers.map((t) => (
+              <li>
+                <span class={ICON_TILE}>
+                  <Icon name={t.icon} class="size-6" />
+                </span>
+                <span class="mt-3 block font-display text-lg leading-snug font-semibold">{t.title}</span>
+                <span class="mt-1 block text-[0.9375rem] leading-snug text-muted-foreground">{t.text}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <div class="mt-7 border-t border-line pt-6">
+          <p class="font-semibold">Not in fintech? Even better.</p>
+          <p class="copy mt-1">I’ve also worked with customer-facing companies, often as a freelancer: shops, mobility, learning apps, marketing and crypto.</p>
+          <ul class="mt-3 flex flex-wrap gap-2">
+            {beyond.map((b) => (
+              <li class={CHIP}>{b}</li>
+            ))}
+          </ul>
+          <a href="/work/" class="mt-5 inline-flex items-center gap-2 font-semibold text-primary hover:text-primary-hover">
+            See the case studies <Icon name="arrow-right" class="size-4" stroke={2.4} />
+          </a>
+        </div>
+      </div>
+    </div>
+  </Section>
+
+  {/* ── 04 Toolkit ───────────────────────────────────────────────────── */}
+  <Section id="toolkit" tone="white" eyebrow="04 · Toolkit" title="Fluent in design. Conversational in code." lead="Tools change; the job doesn’t. These are the ones I use to understand people, design, decide and ship, plus AI, and the security technology my products are built on.">
+    <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+      {
+        toolkit.map((group) => (
+          <article class={`${CARD} bg-background p-6 md:p-7`}>
+            <div class="flex items-center gap-4">
+              <span class={ICON_TILE}>
+                <Icon name={group.icon} class="size-6" />
+              </span>
+              <h3 class="heading-3">{group.title}</h3>
+            </div>
+            <ul class="mt-5 flex flex-wrap gap-2">
+              {group.tools.map((tool) => (
+                <li class={CHIP}>{tool}</li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+
+    <div class={`${CARD} mt-6 grid items-center gap-8 bg-background p-6 md:grid-cols-[1fr_1.1fr] md:p-10`}>
+      <div>
+        <h3 class="heading-3 text-2xl">I speak engineer.</h3>
+        <p class="copy mt-3">
+          I read the API docs, test endpoints in Postman and Swagger and write SQL to answer my own questions, so your developers get clearer tickets and fewer interruptions.
+        </p>
+      </div>
+      <div aria-hidden="true" class="rounded-2xl border border-line bg-background p-5 font-mono text-[0.8125rem] leading-relaxed text-foreground/85">
+        <p><span class="font-bold text-primary">GET</span> /v1/verifications/{"{id}"}</p>
+        <p class="mt-2 text-muted-foreground">→ 200 OK</p>
+        <p>{"{"} "status": <span class="text-primary">"approved"</span>, "step": <span class="text-primary">"id_check"</span> {"}"}</p>
+        <p class="mt-3"><span class="font-bold text-primary">SELECT</span> step, <span class="font-bold text-primary">COUNT</span>(*) <span class="font-bold text-primary">FROM</span> signups</p>
+        <p><span class="font-bold text-primary">GROUP BY</span> step;<span class="ui-caret ml-1 inline-block h-4 w-1.5 translate-y-0.5 bg-primary"></span></p>
+      </div>
+    </div>
+
+    <h3 class="heading-3 mt-16">Trained and certified</h3>
+    <div class="mt-6 grid gap-4 md:grid-cols-2">
+      {
+        training.map((group) => (
+          <article class={`${CARD} bg-background p-6`}>
+            <div class="flex items-center gap-3">
+              <span class={ICON_TILE}>
+                <Icon name={group.icon} class="size-6" />
+              </span>
+              <h4 class="font-display text-lg font-semibold">{group.title}</h4>
+            </div>
+            <ul class="mt-4 grid gap-3">
+              {group.items.map((c) => (
+                <li class="flex items-start gap-3">
+                  <Icon name="award" class="mt-0.5 size-5 shrink-0 text-primary" />
+                  <span class="min-w-0 flex-1">
+                    <span class="block leading-snug font-semibold">{c.title}</span>
+                    <span class="mt-0.5 block text-sm text-muted-foreground">{c.by}</span>
+                  </span>
+                  {"badge" in c && c.badge && <span class={BADGE}>Certified</span>}
+                </li>
+              ))}
+            </ul>
+          </article>
+        ))
+      }
+    </div>
+
+    <h3 class="heading-3 mt-10">Education</h3>
+    <ul class="mt-6 grid gap-4 sm:grid-cols-3">
+      {
+        education.map((e) => (
+          <li class={`${CARD} flex items-start gap-4 bg-background p-5`}>
+            <Icon name="cap" class="mt-0.5 size-6 shrink-0 text-primary" />
+            <span class="min-w-0">
+              <span class="block leading-snug font-semibold">{e.title}</span>
+              <span class="mt-1 block text-sm text-muted-foreground">{e.by}</span>
+            </span>
+          </li>
+        ))
+      }
+    </ul>
+
+    <div class="mt-10 flex flex-wrap items-center gap-x-5 gap-y-3">
+      <h3 class="heading-3">Languages</h3>
+      <ul class="flex flex-wrap gap-2">
+        {languages.map((l) => (
+          <li class={CHIP}>{l}</li>
+        ))}
+      </ul>
+    </div>
+    <p class="mt-8">
+      <a href="/cv/" class="inline-flex items-center gap-2 font-semibold text-primary hover:text-primary-hover">
+        All of it on one page: my CV <Icon name="arrow-right" class="size-4" stroke={2.4} />
+      </a>
+    </p>
+  </Section>
+
+  {/* ── 05 How I solve problems ──────────────────────────────────────── */}
+  <Section
+    id="approach"
+    eyebrow="05 · How I solve problems"
+    title="Users first, opinions later"
+    lead="The same four steps, whether it’s one sign-up screen or a whole new product. Here they are on a problem I know well: people giving up at the ID check."
+  >
+    <ol class="relative grid gap-5 md:grid-cols-2 lg:grid-cols-4">
+      <li aria-hidden="true" class="absolute top-11 left-11 hidden h-0.5 rounded-full bg-linear-to-r from-primary to-primary-tint lg:block" style="right: calc((100% - 3.75rem) / 4 - 2.75rem + 1.25rem)"></li>
+      {
+        approach.map((s, i) => (
+          <li class={`${CARD} relative flex flex-col p-6`}>
+            <span class="relative grid size-11 place-items-center rounded-2xl bg-primary font-display text-lg font-bold text-primary-foreground shadow-lift">{i + 1}</span>
+            <p class="heading-3 mt-5">{s.title}</p>
+            <p class="copy mt-1">{s.text}</p>
+            <p class="mt-auto pt-5 text-[0.9375rem] leading-snug">
+              <span class="font-semibold text-primary">Example: </span>
+              {s.example}
+            </p>
+          </li>
+        ))
+      }
+    </ol>
+  </Section>
+
+  {/* ── 06 Off the clock ─────────────────────────────────────────────── */}
+  <Section
+    id="offclock"
+    tone="white"
+    eyebrow="06 · Off the clock"
+    title="Behind a camera, on a trail, on a bike, or walking this one"
+    lead="When I’m not building products, you’ll find me here. And if your product or website needs photos, I take those too."
+  >
+    <ul class="flex flex-wrap justify-center gap-4">
+      {
+        offClock.map((o) => (
+          <li class={`${CARD} flex basis-[calc(50%-0.5rem)] flex-col overflow-hidden bg-background md:basis-[calc(33.333%-0.667rem)] lg:basis-[calc(20%-0.8rem)]`}>
+            <div class="stage relative aspect-[420/500]">
+              <JulijaFigure pose={o.pose} class="absolute inset-0 size-full" />
+            </div>
+            <div class="p-4 sm:p-5">
+              <p class="font-display text-lg leading-snug font-semibold">{o.title}</p>
+              <p class="mt-1 text-[0.9375rem] leading-snug text-muted-foreground">{o.text}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </Section>
+
+  <CtaBand
+    id="contact"
+    title="Need product thinking and design in one person?"
+    text="Tell me about your product. The messier, the better."
+    linkedin
+    dog={{ line: "Thanks for walking with me! Now it’s your turn." }}
+  />
+
+  <TourGuide stops={stops} end="contact" />
 </Base>
+
+<script>
+  // The little product pictures only move while they are on screen.
+  for (const scene of document.querySelectorAll<HTMLElement>("[data-scene]")) {
+    new IntersectionObserver(([entry]) => scene.toggleAttribute("data-paused", !entry?.isIntersecting)).observe(scene);
+  }
+</script>

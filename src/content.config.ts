@@ -16,10 +16,6 @@ const blog = defineCollection({
         title: z.string().min(1),
         /** One or two sentences: shown on the cards, in search results and in link previews. */
         description: z.string().min(1),
-        /** An optional short story to open with on the home page and the Blog page (without it, the description). */
-        teaser: z.preprocess(blank, z.string().optional()),
-        /** An optional case study to link to after the post, by its id in src/data/work.ts, such as "camera". */
-        related: z.preprocess(blank, z.string().optional()),
         /** The day it was published (the posts are listed newest first). */
         date: z.coerce.date(),
         /** The day it last changed in a way readers should know about. */

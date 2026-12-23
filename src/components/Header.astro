@@ -1,49 +1,44 @@
 ---
-// Every page's header: the logo (home), the five pages and "Email me". On a small screen the pages and
-// the email sit behind a "Menu" button. That menu is the browser's own popover, so it opens without
-// JavaScript, Escape or a tap outside closes it, and the keyboard's focus goes back to the button.
 import Icon from "./Icon.astro";
-import { EMAIL_LINK } from "../site";
+import { mailto } from "../site";
 import { getPosts } from "../lib/blog";
 
 // "Blog" joins the menu once there is a post to read (drafts count only on your own computer).
 const hasPosts = (await getPosts()).length > 0;
 const links = [
-  { href: "/", label: "Home" },
+  { href: "/", label: "Ideas" },
+  { href: "/about/", label: "About" },
   { href: "/work/", label: "Work" },
   ...(hasPosts ? [{ href: "/blog/", label: "Blog" }] : []),
-  { href: "/about/", label: "About" },
-  { href: "/cv/", label: "CV" },
 ];
 
 const trim = (path: string) => (path.length > 1 ? path.replace(/\/+$/, "") : path);
 const here = trim(Astro.url.pathname);
-// "Home" is active only on the home page; the others also on any page below them.
+// "Ideas" (/) is active only on the home page; the others also on any page below them.
 const isActive = (href: string) => {
   const target = trim(href);
   return target === "/" ? here === "/" : here === target || here.startsWith(`${target}/`);
 };
 ---
 
-<header class="relative mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-5 sm:px-6">
+<header class="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-5 sm:gap-3 sm:px-6">
   <a aria-label="Juma home" href="/" class="shrink-0 rounded-full">
-    <span class="inline-flex items-center gap-2">
+    <span class="inline-flex items-center gap-1.5 min-[400px]:gap-2">
       {/* The Juma mark: a "j" hook with a spark. */}
-      <svg aria-hidden="true" viewBox="0 0 40 40" class="size-8 text-primary sm:size-9" fill="none">
+      <svg aria-hidden="true" viewBox="0 0 40 40" class="size-7 text-primary min-[400px]:size-8 sm:size-9" fill="none">
         <path d="M27 7v17c0 7-4 10-10 10S7 30 7 25" stroke="currentColor" stroke-width="7" stroke-linecap="round"></path>
         <path d="m10 6 1.5 4L16 12l-4.5 1.5L10 18l-1.5-4.5L4 12l4.5-2Z" fill="currentColor"></path>
       </svg>
-      <span class="font-display text-[1.75rem] font-extrabold tracking-[-0.06em] [font-variation-settings:'opsz'_96] sm:text-3xl">juma<span class="text-primary">.</span></span>
+      <span class="font-display text-2xl font-extrabold tracking-[-0.06em] [font-variation-settings:'opsz'_96] max-[359px]:hidden min-[400px]:text-[1.75rem] sm:text-3xl">juma<span class="text-primary">.</span></span>
     </span>
   </a>
-
-  <nav aria-label="Main" class="hidden items-center gap-0.5 rounded-full border border-line bg-card/80 p-1 shadow-soft backdrop-blur md:flex">
+  <nav aria-label="Main" class="flex items-center rounded-full border border-line bg-card/80 p-1 shadow-soft backdrop-blur min-[400px]:gap-0.5">
     {
       links.map(({ href, label }) => (
         <a
           href={href}
           aria-current={isActive(href) ? "page" : undefined}
-          class="rounded-full px-4 py-1.5 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
+          class="rounded-full px-2.5 py-1.5 text-[0.8125rem] font-semibold text-muted-foreground transition-colors hover:text-foreground aria-[current=page]:bg-primary aria-[current=page]:text-primary-foreground min-[400px]:px-3 min-[400px]:text-sm sm:px-4"
         >
           {label}
         </a>
@@ -51,44 +46,10 @@ const isActive = (href: string) => {
     }
   </nav>
   <a
-    href={EMAIL_LINK}
-    class="hidden items-center rounded-full border border-line bg-card px-5 py-2.5 text-sm font-semibold shadow-soft transition duration-200 hover:border-primary/40 hover:bg-primary-soft md:inline-flex"
+    href={mailto("Working together")}
+    class="group hidden items-center gap-2 rounded-full bg-primary px-5 py-2.5 text-sm font-semibold text-primary-foreground shadow-[0_12px_24px_-12px_var(--primary)] transition duration-200 hover:-translate-y-0.5 hover:bg-primary-hover md:inline-flex"
   >
-    Email me
+    Work with me
+    <Icon name="arrow-right" class="size-4 transition group-hover:translate-x-0.5" stroke={2.4} />
   </a>
-
-  <button type="button" popovertarget="menu" class="menu-button inline-flex min-h-11 items-center gap-2 rounded-full border border-line bg-card px-4 text-sm font-semibold shadow-soft transition-colors hover:bg-primary-soft md:hidden">
-    <Icon name="menu" class="size-5 text-primary" stroke={2.2} /> Menu
-  </button>
-  <div id="menu" popover class="menu absolute inset-auto top-[4.75rem] right-4 w-[min(20rem,calc(100vw-2rem))] rounded-3xl border border-line bg-card text-foreground shadow-lift sm:right-6 md:hidden">
-    <nav aria-label="Main" class="grid gap-1 p-3">
-      {
-        links.map(({ href, label }) => (
-          <a
-            href={href}
-            aria-current={isActive(href) ? "page" : undefined}
-            class="rounded-2xl px-4 py-3 text-lg font-semibold transition-colors hover:bg-muted focus-visible:outline-offset-[-3px] aria-[current=page]:bg-primary-soft aria-[current=page]:text-primary"
-          >
-            {label}
-          </a>
-        ))
-      }
-    </nav>
-    <div class="border-t border-line p-3">
-      <a href={EMAIL_LINK} class="flex min-h-12 items-center justify-center rounded-full bg-primary px-6 font-semibold text-primary-foreground hover:bg-primary-hover">Email me</a>
-    </div>
-  </div>
 </header>
-
-<style>
-  /* a browser without popovers (before 2024) shows the menu open, under the logo, and no button */
-  @supports not selector(:popover-open) {
-    .menu-button {
-      display: none;
-    }
-    .menu {
-      position: static;
-      width: 100%;
-    }
-  }
-</style>

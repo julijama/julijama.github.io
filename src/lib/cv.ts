@@ -3,7 +3,7 @@
 // group of skills), the line right under "###" says who · where · when, and bullets are bullets (tags in
 // the side column). Anything else Markdown can do is shown as it is.
 import { getEntry, type CollectionEntry } from "astro:content";
-import { Marked, type Tokens } from "marked";
+import { Marked } from "marked";
 
 const md = new Marked({ gfm: true, async: false });
 const inline = (text: string) => md.parseInline(text.trim()) as string;
@@ -22,8 +22,6 @@ export type CvBlock = { kind: "text"; html: string } | { kind: "list"; items: st
 
 /** A job, degree, certificate or group of skills: its title, the who · where · when line, then the rest. */
 export interface CvEntry {
-  /** its address on the page: /cv/#signd-identity-gmbh (the company or school, or its title without one) */
-  id: string;
   title: string;
   org?: string;
   place?: string;
@@ -67,15 +65,11 @@ export function parseCv(body: string): CvSection[] {
   let entry: CvEntry | undefined;
   let fresh = false; // just after an entry's title: the next line may be its who · where · when
 
-  // "experience"; a second one of the same name is "experience-2"
-  const unique = (text: string) => {
-    let id = slug(text);
-    for (let n = 2; ids.has(id); n++) id = `${slug(text)}-${n}`;
-    ids.add(id);
-    return id;
-  };
   const open = (title: string) => {
-    section = { id: unique(title), title, blocks: [], entries: [] };
+    let id = slug(title);
+    for (let n = 2; ids.has(id); n++) id = `${slug(title)}-${n}`;
+    ids.add(id);
+    section = { id, title, blocks: [], entries: [] };
     sections.push(section);
     entry = undefined;
     return section;
@@ -91,7 +85,7 @@ export function parseCv(body: string): CvSection[] {
       continue;
     }
     if (token.type === "heading") {
-      entry = { id: "", title: inline(token.text), blocks: [] };
+      entry = { title: inline(token.text), blocks: [] };
       (section ?? open("")).entries.push(entry);
       fresh = true;
       continue;
@@ -103,13 +97,12 @@ export function parseCv(body: string): CvSection[] {
         if (rest.length) add({ kind: "text", html: inline(rest.join("\n")) });
       } else add({ kind: "text", html: inline(token.text) });
     } else if (token.type === "list") {
-      add({ kind: "list", items: (token as Tokens.List).items.map((item) => inline(item.text)) });
+      add({ kind: "list", items: token.items.map((item) => inline(item.text)) });
     } else if (token.type !== "hr") {
       add({ kind: "html", html: md.parser([token]) as string });
     }
     fresh = false;
   }
-  for (const s of sections) for (const e of s.entries) e.id = unique(plain(e.org ?? e.title));
   return sections;
 }
 
@@ -126,14 +119,6 @@ export async function getCv() {
     if (!sections.some((s) => s.title.toLowerCase() === name)) console.warn(`[cv] "side" lists "${name}", but the CV has no section with that heading.`);
   }
   return { data: entry.data, main: sections.filter((s) => !inSide(s)), side: sections.filter(inSide) };
-}
-
-/** One entry of the CV by its company or school, such as "SignD": for links from other pages. */
-export async function cvEntry(org: string): Promise<CvEntry & { href: string }> {
-  const { main } = await getCv();
-  const entry = main.flatMap((s) => s.entries).find((e) => plain(e.org ?? "").startsWith(org));
-  if (!entry) throw new Error(`The CV (src/content/cv.md) has no entry for ${org}, but another page links to it.`);
-  return { ...entry, href: `/cv/#${entry.id}` };
 }
 
 const href = (address: string) => (/^[a-z][a-z\d+.-]*:/i.test(address) ? address : `https://${address}`);

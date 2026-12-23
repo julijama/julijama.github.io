@@ -30,7 +30,7 @@ const line = (...parts: (string | undefined)[]) => parts.filter(Boolean).join(" 
       : section.entries.length > 0 && (
           <div class="cv-entries">
             {section.entries.map((entry) => (
-              <article id={entry.id} class="cv-entry">
+              <article class="cv-entry">
                 <div class="cv-entry-top">
                   <h3 class="cv-role" set:html={entry.title} />
                   {entry.dates && <p class="cv-dates" set:html={entry.dates} />}

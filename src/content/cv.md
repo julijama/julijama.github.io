@@ -10,20 +10,17 @@
 #   A sentence about the company.               (optional)
 #   - What you did, one bullet each.            in the side column, bullets show as tags
 # To add a job, copy a whole job (from ### to its last bullet) and change the text.
-# Keep it short: a profile of at most 45 words, up to three bullets a job (what you owned, a decision, a
-# result or deliverable), and a figure only if you can say how it was measured and over what time.
 # More in docs/cv.md.
 
 name: Julija Martinkutė
 headline: Senior Product Manager · Product Owner (CSPO)
 # keywords under the headline, separated by " · "
-focus: Fintech · Regtech · Digital identity · Cryptography · Energy
+focus: Fintech · Regtech · Digital identity · Cryptography · UX design
 location: Vienna, Austria
 email: julija.mart93@gmail.com
 # phone: anyone could read it on the website, so it's left out
 website: julijamartinkute.com
-# the same address as in src/site.ts, so every LinkedIn link on the site goes to one place
-linkedin: https://www.linkedin.com/in/julija-m-26228172/
+linkedin: linkedin.com/in/julija-m-26228172
 # your round portrait from the website, at the top (false: no picture)
 portrait: true
 # the sections that go in the narrow side column; all the others fill the main column
@@ -33,10 +30,10 @@ side: [Skills, Certifications, Courses, Languages]
 ## Profile
 
 <!-- Votura is switched off for now (19 December 2026). With it, the profile began:
-Head of Product & Marketing at Votura, a post-quantum cryptography startup, and Certified Scrum Product Owner with 5+ years of product management in …
+Head of Product & Marketing at Votura, a post-quantum cryptography startup, and Certified Scrum Product Owner with 5+ years of product management in fintech, regtech and privacy tech, plus a background in banking at Raiffeisen Bank International.
 -->
 
-Senior Product Manager and Certified Scrum Product Owner with 5+ years in fintech, digital identity and privacy tech, and a background in banking. I turn compliance and security requirements into simple customer journeys, and design them hands-on, from user flows to prototypes.
+Senior Product Manager and Certified Scrum Product Owner with 5+ years in fintech, regtech and privacy tech, and a background in banking at Raiffeisen Bank International. Specialized in digital onboarding, identity verification (KYC, KYB, AML) and payment integrations: turning complex compliance and security requirements into simple, compliant customer journeys. A product manager who also designs, from discovery and roadmaps to user flows, wireframes and prototypes.
 
 ## Experience
 
@@ -55,8 +52,10 @@ backbone.one · Vienna, Austria · Jun 2024 – Present
 Startup building fintech and renewable energy products for the Internet of Energy.
 
 - Own the product roadmap and backlog for fintech and energy products, balancing customer needs, business value and regulatory requirements.
-- Improve onboarding with product data and customer feedback, putting activation and adoption first, and extend the payment options through integrations.
-- Turn business and compliance requirements into user stories and acceptance criteria that cross-functional teams can deliver step by step.
+- Improve onboarding and core journeys with product data and customer feedback, prioritizing activation, adoption and customer experience.
+- Extend the payment options through integrations and keep product data accurate.
+- Turn business and compliance requirements into user stories and acceptance criteria, giving cross-functional teams clear, incremental deliverables.
+- Align stakeholders on scope, delivery dependencies and release priorities.
 
 ### Freelance Product Manager & Designer
 Self-employed · Jul 2023 – Jul 2025
@@ -64,17 +63,19 @@ Self-employed · Jul 2023 – Jul 2025
 Project-based product management and UX design for crypto platforms, marketing companies and other digital products.
 
 - Shaped product direction and feature priorities with clients, weighing user needs, business goals and implementation scope.
-- Simplified onboarding and core journeys for complex products, including crypto platforms.
-- Delivered user flows, wireframes and product specifications for development, based on client requirements and user feedback.
+- Turned client requirements and user feedback into user flows, wireframes and product specifications for development.
+- Simplified onboarding and core journeys, so complex products, including crypto platforms, became easier to understand and use.
+- Worked with client teams and developers to align solution design, delivery priorities and business goals.
 
 ### Product Manager
 MyPrivacy GmbH · Vienna, Austria · Aug 2022 – Jun 2024
 
 Privacy technology for secure, anonymous data storage and encrypted data exchange.
 
-- Set roadmap priorities through customer discovery and stakeholder workshops.
-- Prioritized the backlog and releases to balance usability, adoption and compliance, using test results and post-launch feedback.
+- Set roadmap priorities through customer discovery and stakeholder workshops, turning user needs into concrete improvements.
 - Translated privacy and security requirements, from encryption to zero-knowledge proofs, into specifications, workflows and acceptance criteria.
+- Prioritized the backlog and releases to balance usability, adoption and compliance.
+- Validated changes through testing and post-launch feedback, and fed the findings back into the roadmap.
 
 ### Product Manager
 SignD Identity GmbH · Vienna, Austria · Sep 2021 – Aug 2022
@@ -83,24 +84,28 @@ Digital identity, AML and customer verification for regulated markets.
 
 - Built the end-to-end verification flow, from first click to verified customer: identity checks, KYC, KYB, AML and PEP screening.
 - Simplified KYC journeys with product and compliance teams, balancing customer experience and regulatory requirements.
-- Prioritized onboarding improvements using customer feedback and product analytics, and coordinated the backlog, sprint planning and product documentation behind them.
-
-## Earlier roles
+- Prioritized onboarding improvements using customer feedback, product analytics and business requirements.
+- Coordinated backlog refinement, sprint planning and product documentation for cross-functional Agile delivery.
 
 ### Project Officer Assistant
 Raiffeisen Bank International · Vienna, Austria · Feb 2019 – Sep 2021
 
-Supported improvements to onboarding, compliance and risk processes, coordinated project activities across IT, operations, compliance and customer service, and prepared business analysis for stakeholder decisions.
+International banking group serving Central and Eastern Europe.
+
+- Supported improvements to customer onboarding, compliance and risk processes.
+- Coordinated project activities across IT, operations, compliance and customer service.
+- Prepared business analysis, reporting and documentation for stakeholder decisions and the delivery of banking improvements.
 
 ### Project Manager
 FCR Media International · Kaunas, Lithuania · Jul 2018 – Dec 2018
 
-Managed client relationships and resolved service issues, using customer insights to set account priorities and improve the service.
+- Increased customer retention by 30% through targeted, customer-focused initiatives.
+- Managed client relationships and resolved service issues, using customer insights to set account priorities and improve the service.
 
 ### Project and Sales Manager
 Atlantic Softwear · Maine, USA · Feb 2016 – Jun 2016
 
-Coordinated schedules, milestones and documentation, with regular progress updates to stakeholders.
+- Coordinated schedules, milestones and documentation, and kept teams and stakeholders aligned with regular progress updates.
 
 ## Education
 

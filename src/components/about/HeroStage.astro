@@ -1,0 +1,80 @@
+---
+// The About hero picture: Julija at her standing desk in front of her ideas board, where sticky notes
+// hold the creative prompts she starts from, and her dachshund sitting on the floor beside the desk. It scales with its width (cqw units), pauses off-screen and holds still for reduced motion.
+import JulijaFigure from "../JulijaFigure.astro";
+import Dachshund from "../Dachshund.astro";
+import Icon from "../Icon.astro";
+
+interface Props {
+  class?: string;
+}
+const { class: className } = Astro.props;
+
+// The prompt on the first note types itself out, one after another.
+const prompts = ["How might we make", "sign-up feel easy?"];
+---
+
+<div
+  role="img"
+  aria-label="Julija in her burgundy blazer at her standing desk, looking down at her laptop, in front of an ideas board with sticky notes: “How might we make sign-up feel easy?”, “Who is it really for?”, “What if it took one minute?”, and a little user flow. Her chocolate dachshund in a matching burgundy pullover sits on the floor beside the desk."
+  class:list={["@container relative mx-auto w-full", className]}
+  data-scene
+>
+  <div aria-hidden="true" class="relative aspect-[100/94] w-full">
+    <div class="stage absolute inset-x-[3%] top-[4%] bottom-[4%] rounded-[5cqw]"></div>
+
+    {/* her ideas board, behind her */}
+    <div class="absolute top-[8%] right-[6%] left-[7%] h-[50%] rounded-[3cqw] border border-line bg-card shadow-soft">
+      <div class="flex items-center gap-[1cqw] border-b border-line px-[2.4cqw] py-[1.4cqw]">
+        <Icon name="bulb" class="size-[2.6cqw] text-primary" stroke={2.2} />
+        <span class="text-[1.9cqw] font-bold">Ideas</span>
+        <span class="ml-auto flex gap-[0.8cqw]">
+          <span class="size-[1.4cqw] rounded-full bg-primary"></span>
+          <span class="size-[1.4cqw] rounded-full bg-secondary"></span>
+          <span class="size-[1.4cqw] rounded-full bg-foreground"></span>
+        </span>
+      </div>
+
+      <div class="ui-float absolute top-[15%] left-[3%] w-[31%] -rotate-3 rounded-[1.4cqw] bg-secondary p-[1.6cqw] shadow-soft">
+        <p class="text-[1.4cqw] font-bold tracking-[0.1em] text-secondary-foreground/70 uppercase">Prompt</p>
+        <div class="mt-[0.5cqw] text-[2cqw] leading-snug font-semibold text-secondary-foreground">
+          {prompts.map((line, i) => <p class="ui-type whitespace-nowrap" style={`--d:${i * 1.4}s`}>{line}</p>)}
+        </div>
+      </div>
+      <div class="ui-float absolute top-[19%] left-[37%] w-[21%] rotate-2 rounded-[1.4cqw] bg-primary-soft p-[1.6cqw] shadow-soft" style="animation-delay:-2.4s">
+        <p class="text-[1.4cqw] font-bold tracking-[0.1em] text-primary uppercase">Ask</p>
+        <p class="mt-[0.5cqw] text-[2cqw] leading-snug font-semibold">Who is it really for?</p>
+      </div>
+      <div class="ui-float absolute bottom-[6%] left-[4%] w-[27%] -rotate-2 rounded-[1.4cqw] border border-line bg-background p-[1.6cqw] shadow-soft" style="animation-delay:-4.6s">
+        <p class="text-[1.4cqw] font-bold tracking-[0.1em] text-primary uppercase">What if</p>
+        <p class="mt-[0.5cqw] text-[2cqw] leading-snug font-semibold">it took one minute?</p>
+      </div>
+      {/* a little user flow: sketch, prototype, test */}
+      <div class="ui-float absolute bottom-[9%] left-[35%] w-[24%] rotate-1 rounded-[1.4cqw] border border-line bg-background p-[1.6cqw] shadow-soft" style="animation-delay:-1.2s">
+        <p class="text-[1.4cqw] font-bold tracking-[0.1em] text-primary uppercase">Flow</p>
+        <div class="mt-[1cqw] flex items-center gap-[0.8cqw]">
+          <span class="h-[4cqw] flex-1 rounded-[0.8cqw] bg-muted"></span>
+          <Icon name="arrow-right" class="size-[1.8cqw] shrink-0 text-primary" stroke={2.6} />
+          <span class="h-[4cqw] flex-1 rounded-[0.8cqw] bg-primary-tint"></span>
+          <Icon name="arrow-right" class="size-[1.8cqw] shrink-0 text-primary" stroke={2.6} />
+          <span class="grid h-[4cqw] flex-1 place-items-center rounded-[0.8cqw] bg-primary text-primary-foreground">
+            <Icon name="check" class="size-[2cqw]" stroke={3} />
+          </span>
+        </div>
+      </div>
+      {/* a quick sketch pinned to the board, half behind her */}
+      <div class="absolute top-[16%] right-[3%] w-[15%] rotate-2 rounded-[1.2cqw] border border-line bg-background p-[1.2cqw]">
+        <div class="space-y-[0.8cqw]">
+          <div class="h-[1.2cqw] w-2/3 rounded-full bg-primary-tint"></div>
+          <div class="h-[3.6cqw] rounded-[0.8cqw] bg-muted"></div>
+          <div class="h-[1.6cqw] w-1/2 rounded-full bg-primary"></div>
+        </div>
+      </div>
+    </div>
+
+    <JulijaFigure pose="desk" class="absolute right-[4%] bottom-[4%] w-[50%]" />
+
+    {/* her dachshund sitting on the floor beside the desk, at a real dachshund's size next to a person */}
+    <Dachshund pose="sit" class="absolute bottom-[3%] left-[23.6%] z-10 w-[26.4%]" sizes="(min-width: 1024px) 160px, 28vw" eager />
+  </div>
+</div>

@@ -54,12 +54,7 @@ collections:
       - label: Summary
         name: description
         widget: text
-        hint: One or two sentences. Shown at the top of the post, in search results and on the preview card when the post is shared.
-      - label: Opening story
-        name: teaser
-        widget: text
-        required: false
-        hint: Optional. Two or three short sentences that make people want to read on. Shown instead of the summary on the home page and at the top of the blog page, while this is your newest post.
+        hint: One or two sentences. Shown on the blog page, in search results and on the preview card when the post is shared.
       - label: Date
         name: date
         widget: datetime
@@ -86,16 +81,6 @@ collections:
         widget: string
         required: false
         hint: What the cover picture shows, in a sentence, for people who can't see it. Needed when there's a cover.
-      - label: Project to show after the post
-        name: related
-        widget: select
-        required: false
-        options:
-          - { label: "eloop, car-sharing app", value: eloop }
-          - { label: "Swapy, learning app", value: swapy }
-          - { label: "Beauty e-shop", value: eshop }
-          - { label: "R&D Camera, photo gear shop", value: camera }
-        hint: Optional. The case study that shows the same idea at work, linked at the end of the post.
       - label: Draft
         name: draft
         widget: boolean

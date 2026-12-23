@@ -1,8 +1,8 @@
 ---
 // The finished screens of a project, side by side in a row that runs to the edges of the window: swipe,
 // scroll, drag with the mouse, or use the arrows. Each screen opens large (Lightbox.astro); a long page
-// scrolls inside its phone, with a link below it that opens the whole page. A long tour (Swapy) has
-// buttons that jump to its parts. Without JavaScript it is a plain row that scrolls sideways.
+// scrolls inside its phone instead. A long tour (Swapy) has buttons that jump to its parts. Without
+// JavaScript it is a plain row that scrolls sideways.
 import Device from "./Device.astro";
 import Icon from "../Icon.astro";
 import type { Project } from "../../data/work";
@@ -37,12 +37,12 @@ const hasLong = screens.some((s) => s.long);
           ))}
         </div>
       ) : (
-        <p class="font-semibold">{screens.length} screens</p>
+        <p class="text-sm font-bold tracking-[0.12em] text-muted-foreground uppercase">{screens.length} screens</p>
       )
     }
     <p class="flex items-center gap-2 text-[0.9375rem] font-medium text-muted-foreground">
-      <Icon name="swipe" class="size-4 shrink-0 text-primary" stroke={2.2} />
-      {hasLong ? "Select a screen to see it large. Long pages scroll inside the phone, or open in full." : "Select a screen to see it large."}
+      <Icon name="swipe" class="size-4 text-primary" stroke={2.2} />
+      {hasLong ? "The long pages scroll inside the phone; click the others to see them up close." : "Click or tap any screen to see it up close."}
     </p>
   </div>
 
@@ -58,14 +58,14 @@ const hasLong = screens.some((s) => s.long);
         screens.map((s, i) => (
           <li class={`${item} shrink-0 snap-start`}>
             {groups && (
-              <p class:list={["mb-3 h-6 font-semibold", groupStart.has(i) ? "text-primary" : "invisible"]} aria-hidden={groupStart.has(i) ? undefined : "true"}>
+              <p class:list={["mb-3 h-5 text-xs font-bold tracking-[0.12em] uppercase", groupStart.has(i) ? "text-primary" : "invisible"]} aria-hidden={groupStart.has(i) ? undefined : "true"}>
                 {groupStart.get(i) ?? "·"}
               </p>
             )}
             <Device screen={s} sizes={sizes} zoom={p.id} />
             {s.caption && (
               <p class="mt-4 text-[0.9375rem] leading-snug text-muted-foreground">
-                {s.caption}
+                <span class="font-bold text-foreground">{String(i + 1).padStart(2, "0")}</span> {s.caption}
               </p>
             )}
           </li>

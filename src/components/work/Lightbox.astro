@@ -1,9 +1,7 @@
 ---
-// One dialog per page that shows a project picture large. Any [data-zoom] link (Shot, Closeup, Device)
-// opens it; the close button, Escape or a click beside the picture close it, and the keyboard's focus
-// goes back to the link that opened it. The arrows (or the arrow keys) step through the pictures of the
-// same project. A page longer than the window ([data-long]) keeps a readable width and scrolls. Without
-// JavaScript the links open the pictures.
+// One dialog per page that shows a project picture large. Any [data-zoom] link (Shot.astro) opens it;
+// the close button, Escape or a click beside the picture close it, and the arrows (or the arrow keys)
+// step through the pictures of the same project. Without JavaScript the links open the pictures.
 import Icon from "../Icon.astro";
 ---
 
@@ -28,13 +26,7 @@ import Icon from "../Icon.astro";
   if (dialog) {
     // the picture is made when the dialog opens and removed when it closes
     const img = document.createElement("img");
-    const fits = "block max-h-[calc(100dvh-9rem)] max-w-full rounded-2xl bg-card object-contain shadow-lift";
-    // a long page: as wide as a big phone, in a box that scrolls
-    const scroller = document.createElement("div");
-    scroller.tabIndex = 0;
-    scroller.setAttribute("role", "region");
-    scroller.setAttribute("aria-label", "The full page. Scroll to see all of it.");
-    scroller.className = "max-h-[calc(100dvh-9rem)] w-full max-w-[27rem] overflow-y-auto overscroll-contain rounded-2xl bg-card shadow-lift";
+    img.className = "block max-h-[calc(100dvh-9rem)] max-w-full rounded-2xl bg-card object-contain shadow-lift";
     const caption = dialog.querySelector<HTMLElement>("[data-lightbox-caption]")!;
     const count = dialog.querySelector<HTMLElement>("[data-lightbox-count]")!;
     const stage = dialog.querySelector<HTMLElement>("[data-lightbox-stage]")!;
@@ -42,20 +34,12 @@ import Icon from "../Icon.astro";
     const next = dialog.querySelector<HTMLButtonElement>("[data-lightbox-next]")!;
     let group: HTMLAnchorElement[] = [];
     let index = 0;
-    let trigger: HTMLAnchorElement | undefined;
 
     const show = (i: number) => {
       index = (i + group.length) % group.length;
       const link = group[index];
       if (!link) return;
-      const long = link.hasAttribute("data-long");
-      img.className = long ? "block h-auto w-full" : fits;
-      scroller.remove();
-      if (long) {
-        scroller.replaceChildren(img);
-        stage.prepend(scroller);
-        scroller.scrollTop = 0;
-      } else stage.prepend(img);
+      if (!img.isConnected) stage.prepend(img);
       img.src = link.href;
       img.alt = link.dataset.alt ?? "";
       caption.textContent = link.dataset.caption || link.dataset.alt || "";
@@ -67,7 +51,6 @@ import Icon from "../Icon.astro";
       const link = (event.target as Element | null)?.closest<HTMLAnchorElement>("a[data-zoom]");
       if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
       event.preventDefault();
-      trigger = link;
       group = [...document.querySelectorAll<HTMLAnchorElement>(`a[data-zoom][data-group="${link.dataset.group}"]`)];
       show(group.indexOf(link));
       dialog.showModal();
@@ -75,9 +58,7 @@ import Icon from "../Icon.astro";
     prev.addEventListener("click", () => show(index - 1));
     next.addEventListener("click", () => show(index + 1));
     dialog.querySelector("[data-lightbox-close]")?.addEventListener("click", () => dialog.close());
-    // on the document: after a click on the picture nothing in the dialog has the focus
-    document.addEventListener("keydown", (event) => {
-      if (!dialog.open) return;
+    dialog.addEventListener("keydown", (event) => {
       if (event.key === "ArrowLeft" && group.length > 1) show(index - 1);
       if (event.key === "ArrowRight" && group.length > 1) show(index + 1);
     });
@@ -88,8 +69,6 @@ import Icon from "../Icon.astro";
     dialog.addEventListener("close", () => {
       img.removeAttribute("src");
       img.remove();
-      scroller.remove();
-      trigger?.focus({ preventScroll: true });
     });
   }
 </script>

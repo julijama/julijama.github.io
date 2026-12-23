@@ -2,23 +2,11 @@
 title: When AI Makes Building Cheap, What Becomes Valuable?
 description: Today you can build a working prototype for the price of a monthly subscription. Five product skills that become more valuable because of it, and one question worth bringing into your next planning meeting.
 date: 2026-12-19
-teaser: A shopper spends €240 on two pairs of shoes. The dashboard celebrates. She already knows at least one pair is going back.
-related: camera
 tags:
   - Product management
   - AI
 draft: false
 ---
-
-## Two pairs of shoes and a very happy dashboard
-
-Imagine your online store has just sold two identical pairs of black loafers for €120 each. Your dashboard is looking fantastic.
-
-Meanwhile, somewhere in Vienna, a woman is sitting on her sofa, knowing perfectly well that at least one pair is going back. She couldn’t decide between sizes 39 and 40.
-
-Congratulations. You’ve successfully converted a customer who has already planned her return.
-
-Now imagine hundreds of customers doing exactly the same thing. Returns are becoming expensive, and your product team needs a solution.
 
 Three years ago, turning an idea into a digital product often depended on two things — technical knowledge and money.
 
@@ -31,6 +19,16 @@ How ironic. For years, so many ideas never made it beyond someone’s notebook. 
 Today, you can build a working prototype for the price of a monthly subscription to Lovable or Cursor. [3, 4]
 
 As a product manager and designer, I find this shift both exciting and slightly terrifying. I love solving problems faster. I just hope we don’t lose our creativity along the way or become exceptionally good at building things nobody needs.
+
+## Two pairs of shoes and a very happy dashboard
+
+Imagine your online store has just sold two identical pairs of black loafers for €120 each. Your dashboard is looking fantastic.
+
+Meanwhile, somewhere in Vienna, a woman is sitting on her sofa, knowing perfectly well that at least one pair is going back. She couldn’t decide between sizes 39 and 40.
+
+Congratulations. You’ve successfully converted a customer who has already planned her return.
+
+Now imagine hundreds of customers doing exactly the same thing. Returns are becoming expensive, and your product team needs a solution.
 
 This is where five increasingly valuable product skills come into play.
 

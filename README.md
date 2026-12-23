@@ -1,16 +1,16 @@
 # julijamartinkute.com
 
-The website of Julija Martinkutė, senior product manager and product designer: [julijamartinkute.com](https://julijamartinkute.com).
+The website of Julija Martinkutė, product manager and product designer: [julijamartinkute.com](https://julijamartinkute.com).
 
 A static site built with [Astro](https://astro.build) and [Tailwind CSS](https://tailwindcss.com), published on GitHub Pages.
 
 ## What's on it
 
-- **Home** (`/`): who she is, two examples of her work, her latest article and how to reach her
-- **Work** (`/work/`): four case studies, each on a page of its own
-- **Blog** (`/blog/`): her posts, with sharing, an RSS feed and comments, and an editor at `/admin/`
-- **About** (`/about/`): how she came to design, what she has worked on, and life outside work
+- **Ideas** (`/`): what she offers, with services to tick and send, a problem picker and questions people ask
+- **About** (`/about/`): her story, with a short tour guided by her dachshund
 - **CV** (`/cv/`): her CV in the site's design, with a PDF download, made from one Markdown file
+- **Work** (`/work/`): four case studies, each on a page of its own
+- **Blog** (`/blog/`): posts with search, topics, sharing, an RSS feed and comments, and an editor at `/admin/`
 
 ## Getting started
 
@@ -26,14 +26,14 @@ Every push to `main` builds the site and publishes it: see [Deploying](docs/depl
 ## Project layout
 
 ```
-src/pages/        the pages: home, work, blog, about, cv
+src/pages/        the pages: home, about, cv, work, blog
 src/components/   their parts
 src/content/      the blog posts and the CV, in Markdown
 src/data/         the case studies
 src/styles/       colours, fonts and shared styles
 integrations/     prints the CV page to PDF during the build
 public/           files served as they are, and the blog editor (admin/)
-scripts/          how the dachshund, the case-study pictures and the link preview were made
+scripts/          how the dachshund and the case-study pictures were made
 design/           the picture masters
 ```
 

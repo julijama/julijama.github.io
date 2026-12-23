@@ -26,13 +26,6 @@ Startup building fintech and renewable energy products for the Internet of Energ
 - To add a job, copy a whole job (from `###` to its last bullet), put it in place (newest first) and
   change the words.
 
-**Keep it short.** A profile of at most 45 words; up to three bullets a job (what you owned, a decision, a
-result or something you delivered); earlier roles in a sentence each. Use a figure only if you can say how it
-was measured, and over what time.
-
-Every job has an address of its own, made from the company's name (`/cv/#signd-identity-gmbh`). Home links
-to one of them, so renaming that company means changing `selected.product.company` in `src/data/work.ts` too.
-
 ## The PDF
 
 **Download PDF** saves `Julija_Martinkute_CV.pdf`: Chrome prints the page onto A4, with the name and page

@@ -1,0 +1,242 @@
+---
+// The home hero: the three questions behind her work (what makes people try a product, stay, or leave)
+// and what she does about each, at first look. Julija stands beside the card, her dachshund standing at
+// her feet; "Try, stay or leave?" switches the card between the three: a website people try, screens
+// that make them stay, and the reasons they leave, fixed in order. It turns by itself until the
+// visitor picks one (not with reduced motion, and only while it is on screen).
+import Dachshund from "../Dachshund.astro";
+import JulijaFigure from "../JulijaFigure.astro";
+import Icon from "../Icon.astro";
+import { BUTTON, BADGE, mailto } from "../../site";
+
+const needs = [
+  {
+    tab: "Try",
+    icon: "browser" as const,
+    title: "More people try it",
+    tag: "Website",
+    mock: "site" as const,
+    get: "A website or landing page that says what you do in seconds, and a sign-up that’s quick to finish.",
+  },
+  {
+    tab: "Stay",
+    icon: "pen" as const,
+    title: "More people stay",
+    tag: "Design",
+    mock: "flow" as const,
+    get: "First steps and screens people understand without help, tested with real users before launch.",
+  },
+  {
+    tab: "Leave",
+    icon: "chart" as const,
+    title: "Fewer people leave",
+    tag: "Product",
+    mock: "plan" as const,
+    get: "The real reasons people leave, from interviews and your data, and a plan that fixes the biggest one first.",
+  },
+];
+---
+
+<section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-8 pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-12 lg:pb-24" data-service-hero>
+  <div>
+    <p class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 text-sm font-semibold shadow-soft">
+      <span class="size-2 rounded-full bg-secondary ring-3 ring-secondary-soft"></span> Product manager × Product designer
+    </p>
+    <h1 class="heading-1 mt-6">Products worth <span class="marker whitespace-nowrap">staying for.</span></h1>
+    <p class="lead mt-6 max-w-xl">
+      I’m Julija, a product manager who also designs. I’m curious about what makes people try a product, what makes them stay, and what makes them
+      leave. Those questions shape everything I do — from figuring out what’s worth building to bringing it to life and making it better long after
+      launch.
+    </p>
+
+    <div class="need-picker mt-8">
+      <p id="need-label" class="text-sm font-semibold text-muted-foreground">Try, stay or leave? <span class="font-medium">Pick one to see how I help.</span></p>
+      <div role="tablist" aria-labelledby="need-label" class="mt-3 inline-flex gap-1 rounded-full border border-line bg-card p-1 shadow-soft">
+        {
+          needs.map((n, i) => (
+            <button
+              type="button"
+              role="tab"
+              id={`need-tab-${i}`}
+              aria-controls={`need-${i}`}
+              aria-selected={i === 0 ? "true" : "false"}
+              tabindex={i === 0 ? 0 : -1}
+              class="inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold text-muted-foreground transition-colors hover:text-foreground aria-selected:bg-primary aria-selected:text-primary-foreground"
+            >
+              <Icon name={n.icon} class="hidden size-4 sm:block" stroke={2.2} />
+              {n.tab}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+
+    <div class="mt-9 flex flex-wrap items-center gap-3">
+      <a href={mailto("Working together")} class={`${BUTTON.primary} px-7 py-3.5 text-lg`}>
+        Work with me <Icon name="arrow-right" class="size-5" stroke={2.4} />
+      </a>
+      <a href="#services" class={BUTTON.plain}>See everything I do <Icon name="arrow-down" class="size-4" stroke={2.2} /></a>
+    </div>
+  </div>
+
+  <div class="@container relative mx-auto w-full max-w-[36rem]" data-scene>
+    {/* on a phone the card sits above her: the stage is the card's height (about 14 rem at most), some air and her height */}
+    <div class="relative aspect-[100/92] w-full @max-md:aspect-auto @max-md:h-[calc(16.5rem+74cqw)]">
+      <div aria-hidden="true" class="stage absolute inset-x-[3%] top-[4%] bottom-[4%] rounded-[5cqw]"></div>
+      {/* soft light behind her, and a pool of light on the floor where the two of them stand */}
+      <div aria-hidden="true" class="absolute top-[18%] right-[8%] aspect-square w-[52%] rounded-full bg-[radial-gradient(closest-side,var(--secondary-soft),transparent)] @max-md:top-[40%] @max-md:w-[56%]"></div>
+      <div aria-hidden="true" class="absolute right-[6%] bottom-[5%] left-[8%] h-[10%] rounded-[50%] bg-primary-tint/60 blur-[2.5cqw]"></div>
+
+      {
+        needs.map((n, i) => (
+          <div role="tabpanel" id={`need-${i}`} aria-labelledby={`need-tab-${i}`} class="need-card absolute top-[6%] left-[5%] w-[44%] @max-md:top-[5%] @max-md:left-[6%] @max-md:w-[88%]" hidden={i !== 0}>
+            <div class="rounded-[3.4cqw] border border-line bg-card p-[3cqw] shadow-lift">
+              <div class="flex items-center gap-[2cqw]">
+                <span class="grid size-[7cqw] shrink-0 place-items-center rounded-[2cqw] bg-primary-soft text-primary">
+                  <Icon name={n.icon} class="size-[4cqw]" stroke={2} />
+                </span>
+                <div class="min-w-0">
+                  <p class="text-[1.7cqw] font-bold tracking-[0.1em] text-primary uppercase @max-md:text-[0.625rem]">{n.tag}</p>
+                  <p class="font-display text-[3.2cqw] leading-tight font-bold @max-md:text-base">{n.title}</p>
+                </div>
+              </div>
+
+              <div aria-hidden="true" class="relative mt-[2.4cqw]">
+                {n.mock === "plan" && (
+                  <div class="grid grid-cols-3 gap-[1.6cqw]">
+                    {["Now", "Next", "Later"].map((col, c) => (
+                      <div class="rounded-[1.8cqw] bg-background p-[1.4cqw]">
+                        <p class="text-[1.8cqw] font-bold text-muted-foreground">{col}</p>
+                        <div class="mt-[1cqw] space-y-[1cqw]">
+                          {c === 0 && (
+                            <div class="ui-check rounded-[1.2cqw] bg-primary p-[1.2cqw] text-primary-foreground" style="--d:.3s">
+                              <p class="text-[1.55cqw] leading-tight font-bold">Fewer steps</p>
+                              <span class="mt-[0.7cqw] inline-block rounded-full bg-secondary px-[1cqw] py-[0.2cqw] text-[1.3cqw] font-bold whitespace-nowrap text-secondary-foreground">Fix first</span>
+                            </div>
+                          )}
+                          {(c === 0 ? [0] : c === 1 ? [0, 1] : [0]).map(() => (
+                            <div class:list={["h-[3.6cqw] rounded-[1.1cqw] bg-card shadow-soft", c === 2 && "opacity-60"]} />
+                          ))}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {n.mock === "flow" && (
+                  <div class="flex items-center gap-[2.4cqw]">
+                    <div class="w-[30%] rounded-[2.4cqw] bg-dark p-[0.9cqw]">
+                      <div class="space-y-[1cqw] rounded-[1.8cqw] bg-card p-[1.4cqw]">
+                        <div class="h-[1.8cqw] w-3/4 rounded-[0.6cqw] bg-muted" />
+                        <div class="h-[6cqw] rounded-[1cqw] bg-muted" />
+                        <div class="h-[1.6cqw] rounded-[0.6cqw] bg-muted" />
+                        <div class="h-[2.4cqw] rounded-full bg-muted" />
+                      </div>
+                    </div>
+                    <span class="grid size-[5cqw] shrink-0 place-items-center rounded-full bg-primary text-primary-foreground">
+                      <Icon name="arrow-right" class="size-[3cqw]" stroke={2.6} />
+                    </span>
+                    <div class="w-[36%] rounded-[2.6cqw] bg-dark p-[0.9cqw]">
+                      <div class="rounded-[2cqw] bg-card p-[1.6cqw]">
+                        <p class="font-display text-[2cqw] leading-tight font-bold">Verify your ID</p>
+                        <div class="mt-[1cqw] grid h-[6cqw] place-items-center rounded-[1.2cqw] bg-primary-soft text-primary">
+                          <Icon name="id" class="size-[3.6cqw]" stroke={1.8} />
+                        </div>
+                        <div class="mt-[1.2cqw] h-[2.6cqw] rounded-full bg-primary" />
+                      </div>
+                    </div>
+                    <span class={`${BADGE} ui-check absolute top-[38%] right-0 text-[1.6cqw]`} style="--d:.5s">
+                      <Icon name="check" class="size-[2cqw]" stroke={3} /> Tested
+                    </span>
+                  </div>
+                )}
+                {n.mock === "site" && (
+                  <div class="overflow-hidden rounded-[2cqw] border border-line bg-background">
+                    <div class="flex items-center gap-[1cqw] border-b border-line bg-card px-[1.8cqw] py-[1.1cqw]">
+                      <span class="size-[1.2cqw] rounded-full bg-primary-tint" />
+                      <span class="size-[1.2cqw] rounded-full bg-secondary" />
+                      <span class="ml-[1cqw] flex flex-1 items-center gap-[0.6cqw] rounded-full bg-background px-[1.4cqw] py-[0.4cqw] text-[1.6cqw] text-muted-foreground">
+                        <Icon name="lock" class="size-[1.8cqw]" stroke={2.2} /> yourapp.com
+                      </span>
+                    </div>
+                    <div class="bg-card px-[2.6cqw] pt-[2cqw] pb-[2.6cqw]">
+                      <p class="font-display text-[1.9cqw] font-extrabold">
+                        yourapp<span class="text-primary">.</span>
+                      </p>
+                      <p class="mt-[1.4cqw] max-w-[80%] font-display text-[3cqw] leading-[1.05] font-bold">Plan your week in two minutes.</p>
+                      <span class="mt-[1.4cqw] inline-block rounded-full bg-primary px-[1.8cqw] py-[0.6cqw] text-[1.5cqw] font-bold text-primary-foreground">Try it free</span>
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              <p class="mt-[2.4cqw] text-[2.2cqw] leading-snug font-medium text-foreground/85 @max-md:text-[0.8125rem]">
+                <span class="font-bold text-primary">You get: </span>
+                {n.get}
+              </p>
+            </div>
+          </div>
+        ))
+      }
+
+      <JulijaFigure pose="hero" class="absolute right-[7%] bottom-[3%] w-[50%] @max-md:right-[13%] @max-md:w-[44%]" />
+      {/* her dachshund at her feet, at a real dachshund's size next to a person: his head comes up to her knee */}
+      <Dachshund
+        pose="wag"
+        class="absolute bottom-[3%] left-[33%] z-10 w-[21%] @max-md:left-[17%] @max-md:w-[23%]"
+        sizes="(min-width: 1024px) 130px, 24vw"
+        eager
+        label="Julija in a burgundy blazer over a white shirt, one hand in her pocket, smiling, with her dachshund in a matching burgundy pullover standing at her feet"
+      />
+    </div>
+  </div>
+</section>
+
+<script>
+  import { initTabs } from "../../scripts/tabs";
+
+  for (const hero of document.querySelectorAll<HTMLElement>("[data-service-hero]")) {
+    const calm = matchMedia("(prefers-reduced-motion: reduce)");
+    const count = hero.querySelectorAll('[role="tab"]').length;
+    let current = 0;
+    let userChose = false;
+    let onScreen = true;
+    const select = initTabs(hero, (index, byUser) => {
+      current = index;
+      if (byUser) userChose = true;
+    });
+    // Turn to the next need every few seconds until the visitor picks one.
+    const scene = hero.querySelector<HTMLElement>("[data-scene]");
+    if (scene) new IntersectionObserver(([entry]) => (onScreen = !!entry?.isIntersecting)).observe(scene);
+    setInterval(() => {
+      if (userChose || calm.matches || !onScreen || document.hidden) return;
+      if (hero.contains(document.activeElement)) return;
+      select((current + 1) % count);
+    }, 6000);
+  }
+</script>
+
+<noscript>
+  <style is:inline>
+    /* without JavaScript the switch can't switch: show the first card only */
+    .need-picker {
+      display: none !important;
+    }
+  </style>
+</noscript>
+
+<style>
+  .need-card:not([hidden]) {
+    animation: need-in 0.45s ease-out;
+  }
+  @keyframes need-in {
+    from {
+      opacity: 0;
+      translate: 0 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .need-card:not([hidden]) {
+      animation: none;
+    }
+  }
+</style>

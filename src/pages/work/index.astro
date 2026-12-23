@@ -1,46 +1,110 @@
 ---
 import Base from "../../layouts/Base.astro";
-import ContactBand from "../../components/ContactBand.astro";
+import CtaBand from "../../components/CtaBand.astro";
+import Icon from "../../components/Icon.astro";
+import WorkStage from "../../components/work/WorkStage.astro";
 import ProjectCard from "../../components/work/ProjectCard.astro";
 import { projects } from "../../data/work";
-import { LINK, pageTitle } from "../../site";
+import { BUTTON, pageTitle, mailto } from "../../site";
 
 // The Work gallery: every project as a card; each one opens its case study on a page of its own
-// (/work/<id>/), whose "All work" comes back to the card.
+// (/work/<id>/), which closes back to here.
 const [featured, ...rest] = projects;
-const numbers = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine"];
-const count = numbers[projects.length] ?? String(projects.length);
-// Votura is switched off for now (19 December 2026). With it, the description said "five case studies,
-// … a secure data platform …", and it isn't a mobile project: change "mobile design projects" below too.
+const eloop = projects.find((p) => p.id === "eloop")!;
+const swapy = projects.find((p) => p.id === "swapy")!;
+const camera = projects.find((p) => p.id === "camera")!;
+// Votura is switched off for now (19 December 2026). With it, the hero showed its dashboard on a laptop:
+// <WorkStage laptop={votura.showcase[0]!} phones={[eloop.showcase[1]!, swapy.showcase[1]!]} label="Screens from Julija's projects: the Votura dashboard on a laptop, and the eloop car-sharing app and the Swapy learning app on two phones, with her dachshund in his burgundy pullover in front." />
+// and the texts said "five case studies, … a secure data platform …" and "Car sharing, learning, business data and two online shops."
 ---
 
 <Base
   title={pageTitle("Work")}
-  description={`Julija Martinkutė's work: ${count.toLowerCase()} mobile design projects, a car-sharing app, a learning app and two online shops, each with the decision behind it.`}
+  description="Julija Martinkutė's work: four case studies, a car-sharing app, a learning app and two online shops, each from the first question to the final screens."
 >
-  <section aria-labelledby="work-title" class="mx-auto max-w-6xl px-6 pt-6 pb-4 md:pt-8">
-    <h1 id="work-title" class="heading-1">Work</h1>
-    <p class="lead mt-3">
-      {count} mobile design projects, each with the decision behind it. <br class="hidden sm:block" />My product roles are <a href="/cv/" class={LINK}>in my CV</a>.
-    </p>
-    <div id="projects" class="mt-8 grid scroll-mt-6 gap-6 md:grid-cols-2 lg:gap-8">
-      <div class="md:col-span-2">
-        <ProjectCard project={featured!} featured eager />
+  {/* ── Hero ─────────────────────────────────────────────────────────── */}
+  <section class="mx-auto grid max-w-6xl items-center gap-12 px-6 pt-8 pb-20 lg:grid-cols-[1fr_1.05fr] lg:gap-14 lg:pt-12 lg:pb-24">
+    <div>
+      <p class="inline-flex items-center gap-2 rounded-full border border-line bg-card px-4 py-1.5 text-sm font-semibold shadow-soft">
+        <span class="size-2 rounded-full bg-secondary ring-3 ring-secondary-soft"></span> Selected work · {projects.length} case studies
+      </p>
+      <h1 class="heading-1 mt-6">From the first question to the <span class="marker whitespace-nowrap">final screen.</span></h1>
+      <p class="lead mt-6 max-w-xl">
+        Car sharing, learning and two online shops. Open any project to see where it started, what I did and how it turned out, with the
+        research, the sketches and every screen.
+      </p>
+      <div class="mt-10 flex flex-wrap gap-3">
+        <a href="#projects" class={BUTTON.primary}>See the projects <Icon name="arrow-down" class="size-5" stroke={2.2} /></a>
+        <a href={mailto("A design project")} class={BUTTON.plain}>Work with me</a>
       </div>
-      {
-        rest.map((p, i) =>
-          // with an odd number of cards after the first, the last one runs full width too, side by side
-          rest.length % 2 === 1 && i === rest.length - 1 ? (
-            <div class="md:col-span-2">
-              <ProjectCard project={p} featured />
-            </div>
-          ) : (
-            <ProjectCard project={p} />
-          ),
-        )
-      }
+    </div>
+    <WorkStage
+      phones={[eloop.showcase[1]!, camera.showcase[1]!, swapy.showcase[1]!]}
+      label="Screens from Julija's projects on three phones: the eloop car-sharing app, R&D Camera and the Swapy learning app, with her dachshund in his burgundy pullover in front."
+      class="max-w-[36rem]"
+    />
+  </section>
+
+  {/* ── The projects ─────────────────────────────────────────────────── */}
+  <section id="projects" aria-labelledby="projects-title" class="scroll-mt-6 bg-card">
+    <div class="mx-auto max-w-6xl px-6 py-16 md:py-20">
+      <div class="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+        <div class="max-w-2xl">
+          <p class="eyebrow">The projects</p>
+          <h2 id="projects-title" class="heading-2 mt-4">Pick one to open it</h2>
+        </div>
+        <p class="flex max-w-sm items-center gap-2.5 text-[0.9375rem] leading-snug font-medium text-muted-foreground">
+          <Icon name="expand" class="size-4 shrink-0 text-primary" stroke={2.2} /> Each case study opens on its own page. Close it to come back here.
+        </p>
+      </div>
+      <div class="mt-10 grid gap-6 md:grid-cols-2 lg:gap-8">
+        <div class="md:col-span-2">
+          <ProjectCard project={featured!} number={1} total={projects.length} featured eager />
+        </div>
+        {
+          rest.map((p, i) =>
+            // with an odd number of cards after the first, the last one runs full width too, side by side
+            rest.length % 2 === 1 && i === rest.length - 1 ? (
+              <div class="md:col-span-2">
+                <ProjectCard project={p} number={i + 2} total={projects.length} featured />
+              </div>
+            ) : (
+              <ProjectCard project={p} number={i + 2} total={projects.length} />
+            ),
+          )
+        }
+      </div>
     </div>
   </section>
 
-  <ContactBand />
+  <CtaBand
+    id="contact"
+    title="Let’s make yours the next case study."
+    text="Got a product that needs a plan and a design, or a website? Tell me where it’s stuck."
+    linkedin
+    dog={{ line: "Curious how she works?", href: "/about/#tour", link: "Take the tour →" }}
+  />
 </Base>
+
+<script>
+  // The hero's screens only float while they are on screen.
+  for (const scene of document.querySelectorAll<HTMLElement>("[data-scene]")) {
+    new IntersectionObserver(([entry]) => scene.toggleAttribute("data-paused", !entry?.isIntersecting)).observe(scene);
+  }
+  // A project's stage tilts a little towards the mouse (not on touch, not with reduced motion).
+  const still = matchMedia("(prefers-reduced-motion: reduce)");
+  for (const card of document.querySelectorAll<HTMLElement>("[data-tilt]")) {
+    card.addEventListener("pointermove", (e) => {
+      if (e.pointerType !== "mouse" || still.matches) return;
+      const r = card.getBoundingClientRect();
+      const x = (e.clientX - r.left) / r.width - 0.5;
+      const y = (e.clientY - r.top) / r.height - 0.5;
+      card.style.setProperty("--ry", `${(x * 7).toFixed(2)}deg`);
+      card.style.setProperty("--rx", `${(-y * 5).toFixed(2)}deg`);
+    });
+    card.addEventListener("pointerleave", () => {
+      card.style.removeProperty("--rx");
+      card.style.removeProperty("--ry");
+    });
+  }
+</script>

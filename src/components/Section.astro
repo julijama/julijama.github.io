@@ -1,0 +1,46 @@
+---
+// Every content section on every page: the same width, spacing and heading block
+// (eyebrow, title, lead), so pages read the same from top to bottom.
+interface Props {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  lead?: string;
+  /** Background band: the page colour or white (they alternate down the page), or the dark wine band. */
+  tone?: "plain" | "white" | "dark";
+  /** Put the heading block in a left column (sticky on wide screens) and the content beside it. */
+  split?: boolean;
+  class?: string;
+}
+
+const { id, eyebrow, title, lead, tone = "plain", split = false, class: className } = Astro.props;
+const titleId = id && title ? `${id}-title` : undefined;
+const dark = tone === "dark";
+const tones = {
+  plain: "",
+  white: "bg-card",
+  dark: "bg-dark text-primary-foreground",
+};
+---
+
+<section id={id} aria-labelledby={titleId} class:list={["scroll-mt-6", tones[tone]]}>
+  <div class:list={["mx-auto max-w-6xl px-6 py-20 md:py-24", split && "grid gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14", className]}>
+    {
+      (eyebrow || title) && (
+        <header class:list={["max-w-2xl", split && "lg:sticky lg:top-8 lg:self-start"]}>
+          {eyebrow && <p class:list={["eyebrow", dark && "text-primary-tint"]}>{eyebrow}</p>}
+          {title && (
+            <h2 id={titleId} class="heading-2 mt-4">
+              <Fragment set:html={title} />
+            </h2>
+          )}
+          {lead && <p class:list={["lead mt-5", dark && "text-primary-foreground/80"]}>{lead}</p>}
+          <slot name="head" />
+        </header>
+      )
+    }
+    <div class:list={[!split && (eyebrow || title) && "mt-12"]}>
+      <slot />
+    </div>
+  </div>
+</section>

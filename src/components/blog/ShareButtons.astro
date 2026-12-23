@@ -1,7 +1,8 @@
 ---
 // Share a blog post: LinkedIn, X, Facebook, Bluesky, Threads, WhatsApp, email, copy the link, and
 // (where the device has one) its own share menu. Plain links to each site's share page, so nothing
-// from those sites loads until someone clicks. Shown once, at the end of a post.
+// from those sites loads until someone clicks. `icons`: a row of round buttons (the top of a post);
+// `labels`: buttons with names (the end of a post).
 import Icon from "../Icon.astro";
 import BrandIcon, { type Brand } from "../BrandIcon.astro";
 
@@ -10,46 +11,58 @@ interface Props {
   url: string;
   title: string;
   description: string;
+  variant?: "icons" | "labels";
   class?: string;
 }
 
-const { url, title, description, class: className } = Astro.props;
+const { url, title, description, variant = "icons", class: className } = Astro.props;
 const enc = encodeURIComponent;
 const titleAndUrl = enc(`${title} ${url}`);
 
 // The share addresses each site documents (X, Threads, Bluesky, WhatsApp) or has long accepted
-// (LinkedIn, Facebook).
-const sites: { brand: Brand; label: string; href: string }[] = [
+// (LinkedIn, Facebook). `more`: left out of the small row on phones, which have the Share button.
+const sites: { brand: Brand; label: string; href: string; more?: boolean }[] = [
   { brand: "linkedin", label: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${enc(url)}` },
   { brand: "x", label: "X", href: `https://x.com/intent/tweet?text=${enc(title)}&url=${enc(url)}` },
-  { brand: "facebook", label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}` },
-  { brand: "bluesky", label: "Bluesky", href: `https://bsky.app/intent/compose?text=${titleAndUrl}` },
-  { brand: "threads", label: "Threads", href: `https://www.threads.com/intent/post?text=${enc(title)}&url=${enc(url)}` },
+  { brand: "facebook", label: "Facebook", href: `https://www.facebook.com/sharer/sharer.php?u=${enc(url)}`, more: true },
+  { brand: "bluesky", label: "Bluesky", href: `https://bsky.app/intent/compose?text=${titleAndUrl}`, more: true },
+  { brand: "threads", label: "Threads", href: `https://www.threads.com/intent/post?text=${enc(title)}&url=${enc(url)}`, more: true },
   { brand: "whatsapp", label: "WhatsApp", href: `https://wa.me/?text=${titleAndUrl}` },
 ];
 const email = `mailto:?subject=${enc(title)}&body=${enc(`${description}\r\n\r\n${url}`)}`;
 
-const button =
-  "inline-flex min-h-11 items-center gap-2.5 rounded-full border border-line bg-card pr-4.5 pl-3.5 text-[0.9375rem] font-semibold transition-colors hover:border-primary/40 hover:bg-primary-soft hover:text-primary";
+const icons = variant === "icons";
+const button = icons
+  ? "grid size-10 shrink-0 place-items-center rounded-full border border-line bg-card text-foreground/80 shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary-soft hover:text-primary motion-reduce:hover:translate-y-0"
+  : "inline-flex items-center gap-2.5 rounded-full border border-line bg-card py-2.5 pr-4.5 pl-3.5 text-[0.9375rem] font-semibold shadow-soft transition duration-200 hover:-translate-y-0.5 hover:border-primary/30 hover:bg-primary-soft hover:text-primary motion-reduce:hover:translate-y-0";
+const glyph = icons ? "size-[1.125rem]" : "size-5";
 ---
 
-<div class:list={["flex flex-wrap items-center gap-2.5", className]} data-share data-url={url} data-title={title}>
-  <button type="button" class={button} data-share-native hidden>
-    <Icon name="share" class="size-5" stroke={2} />Share…
+<div class:list={["flex flex-wrap items-center", icons ? "gap-2" : "gap-2.5", className]} data-share data-url={url} data-title={title}>
+  <button type="button" class={button} data-share-native hidden aria-label={icons ? "Share…" : undefined} data-tip={icons ? "Share…" : undefined}>
+    <Icon name="share" class={glyph} stroke={2} />{!icons && "Share…"}
   </button>
   {
     sites.map((s) => (
-      <a href={s.href} target="_blank" rel="noopener noreferrer" class={button} aria-label={`Share on ${s.label} (opens in a new tab)`} data-share-site={s.brand}>
-        <BrandIcon name={s.brand} class="size-5" />
-        {s.label}
+      <a
+        href={s.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        class:list={[button, icons && s.more && "max-sm:hidden"]}
+        aria-label={`Share on ${s.label} (opens in a new tab)`}
+        data-tip={icons ? s.label : undefined}
+        data-share-site={s.brand}
+      >
+        <BrandIcon name={s.brand} class={glyph} />
+        {!icons && s.label}
       </a>
     ))
   }
-  <a href={email} class={button} aria-label="Share by email" data-share-site="email">
-    <Icon name="mail" class="size-5" stroke={2} />Email
+  <a href={email} class={button} aria-label="Share by email" data-tip={icons ? "Email" : undefined} data-share-site="email">
+    <Icon name="mail" class={glyph} stroke={2} />{!icons && "Email"}
   </a>
-  <button type="button" class={button} data-share-copy>
-    <Icon name="link" class="size-5" stroke={2} />Copy link
+  <button type="button" class={button} aria-label="Copy link" data-tip={icons ? "Copy link" : undefined} data-share-copy>
+    <Icon name="link" class={glyph} stroke={2} />{!icons && "Copy link"}
   </button>
 </div>
 
